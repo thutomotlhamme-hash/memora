@@ -6,6 +6,8 @@ const securityHeaders = [
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   { key: 'Permissions-Policy', value: 'geolocation=(self), camera=(), microphone=()' },
   { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' },
+  // Not a full script policy (the app uses inline styles, maps and Supabase), but it shuts the common doors.
+  { key: 'Content-Security-Policy', value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'" },
 ];
 
 const nextConfig: NextConfig = {

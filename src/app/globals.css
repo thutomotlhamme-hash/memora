@@ -2303,3 +2303,8 @@ body:has(.sl-map) .proc-card { display: none; }
 .give-gift { display: grid; gap: 12px; max-width: 720px; }
 .give-grid { display: grid; gap: 10px 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .give-gift .field { display: grid; gap: 4px; font-size: 14px; }
+
+/* Bigger hit areas for small controls on phones (the look stays the same) */
+.hl-dots button, button.text-link { position: relative; }
+.hl-dots button::after { content: ''; position: absolute; inset: -14px -6px; }
+button.text-link::after { content: ''; position: absolute; inset: -11px -4px; }

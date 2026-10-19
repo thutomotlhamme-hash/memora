@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { checkoutProvider } from '@/lib/server/payments';
 import Link from 'next/link';
 import { GiftForm } from '@/components/GiftForm';
 import { StatusScreen } from '@/components/MemorialView';
@@ -31,7 +32,7 @@ export default function GiftPage() {
   const ready =
     Boolean(process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY) &&
     Boolean(process.env.MEMORA_LINK_SECRET) &&
-    (Boolean(process.env.YOCO_SECRET_KEY) || (process.env.MEMORA_SIMULATE_PAYMENTS === 'true' && process.env.NODE_ENV !== 'production'));
+    (Boolean(checkoutProvider()) || (process.env.MEMORA_SIMULATE_PAYMENTS === 'true' && process.env.NODE_ENV !== 'production'));
   return (
     <>
       <SiteHeader />

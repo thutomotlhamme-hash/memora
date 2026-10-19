@@ -621,6 +621,9 @@ export function RunSheet({ token, initial }: { token: string; initial: RunSnapsh
           </div>
         )}
         {snap.status === 'PUBLISHED' && <p className="run-note">Guests with the memorial open see each change within about 5 seconds.</p>}
+        {today && serviceDay && today !== serviceDay && (
+          <p className="run-note">Practising before the day? Starting items here won’t change any of the programme’s times.</p>
+        )}
       </section>
       )}
 

@@ -89,9 +89,9 @@ export function startItem(items: ProgrammeItem[], key: string, now: Date, shiftU
   const nowMin = now.getHours() * 60 + now.getMinutes();
   const planned = toMinutes(items[index].time);
   const delay = planned == null ? 0 : nowMin - planned;
+  // Hours away from the plan (a rehearsal, or a wrong clock): start it, but change no times at all.
+  if (Math.abs(delay) > MAX_SHIFT_MINUTES) return { items, delay: 0 };
   let next = items.map((item, i) => (i === index ? { ...item, time: fromMinutes(nowMin) } : item));
-  // Hours away from the plan (a test run, or a wrong clock): start it, but don't move the rest.
-  if (Math.abs(delay) > MAX_SHIFT_MINUTES) return { items: next, delay: 0 };
   const shift = Math.max(delay, -MAX_EARLY_MINUTES);
   if (shiftUpcoming && shift !== 0) {
     const after = next.findIndex((item, i) => i > index && sameRun(item, items[index]));

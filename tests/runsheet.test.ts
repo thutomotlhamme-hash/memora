@@ -76,6 +76,7 @@ test('a start hours away from the plan does not drag everything to midnight', ()
   ];
   const { items: next, delay } = startItem(items, 'a', new Date('2026-09-01T23:55:00'), true);
   assert.equal(delay, 0);
+  assert.equal(next[0].time, '10:00', 'a rehearsal never re-times the item it starts');
   assert.equal(next[1].time, '10:20');
 });
 

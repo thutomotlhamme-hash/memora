@@ -111,10 +111,15 @@ export function ArtifactStudio({
   const name = displayName(draft.person);
   // The home's brand, ready for print (and for the QR card's thumbnail).
   const [printBrand, setPrintBrand] = useState<A.PrintBrand | null>(null);
+  const [brandReady, setBrandReady] = useState(false);
   useEffect(() => {
     let live = true;
     prepared.current ??= A.prepareBrand(brand);
-    void prepared.current.then((b) => live && setPrintBrand(b));
+    void prepared.current.then((b) => {
+      if (!live) return;
+      setPrintBrand(b);
+      setBrandReady(true);
+    }, () => live && setBrandReady(true));
     return () => {
       live = false;
     };
@@ -146,7 +151,7 @@ export function ArtifactStudio({
         </div>
       )}
       <div className="artifact-grid">
-        {origin && <StatusVideo draft={draft} url={url} slug={slug} brand={printBrand} />}
+        {origin && brandReady && <StatusVideo draft={draft} url={url} slug={slug} brand={printBrand} />}
         {ITEMS.map((item) => (
           <article className="artifact" key={item.key}>
             <div className={`preview ${item.dark ? 'dark' : ''}`}>

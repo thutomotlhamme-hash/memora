@@ -1533,3 +1533,161 @@ export async function thumbnail(kind: ThumbKind, input: Omit<ArtifactInput, 'slu
   ctx.drawImage(big, 0, 0, small.width, small.height);
   return small.toDataURL('image/jpeg', 0.86);
 }
+
+// ---------------------------------------------------------------------------
+// Moving keepsakes: the WhatsApp status video
+// ---------------------------------------------------------------------------
+
+/**
+ * Prepares the status video's assets once (fonts, portrait, QR) and returns a
+ * function that draws any moment of it. Three scenes crossfade: the portrait and
+ * name; where and when; the link to everything. Same palette and arch as the
+ * announcement card, so the moving and the still versions belong together.
+ */
+export async function prepareStatusVideo({ draft, url, brand }: Omit<ArtifactInput, 'slug'>): Promise<(ctx: CanvasRenderingContext2D, t: number) => void> {
+  const T = await import('./motion-timeline');
+  await ensureFonts();
+  const [img, qr] = await Promise.all([loadImage(draft.person.portraitUrl), qrImage(url, C.night, C.onNight)]);
+  const { width: W, height: H } = T.STATUS_VIDEO;
+  const S = T.SCENES;
+  const name = displayName(draft.person);
+  const dates = lifeDates(draft.person);
+  const words = `The family sadly announces the passing of their beloved ${draft.person.preferredName || draft.person.firstName || 'loved one'}.`;
+  const rows: { label: string; line: string }[] = [];
+  const prayer = prayerRange(draft);
+  if (prayer) rows.push({ label: 'EVENING PRAYERS', line: prayer });
+  for (const s of keyStops(draft).slice(0, 4 - rows.length)) {
+    rows.push({ label: gathering(s).toUpperCase(), line: [shortDate(s.date), s.time, unlessTitle(s.title, { ...s, title: gathering(s) })].filter(Boolean).join(' · ') });
+  }
+
+  // The portrait in its arch, pushed in slowly (Ken Burns), with its candle-gold outline.
+  const portrait = (ctx: CanvasRenderingContext2D, t: number, x: number, y: number, w: number, h: number) => {
+    ctx.save();
+    archPath(ctx, x, y, w, h);
+    ctx.clip();
+    if (img) {
+      const z = T.portraitZoom(t);
+      drawCover(ctx, img, x - (w * (z - 1)) / 2, y - (h * (z - 1)) / 3, w * z, h * z);
+    } else {
+      ctx.fillStyle = C.night2;
+      ctx.fillRect(x, y, w, h);
+      ctx.fillStyle = C.onNightMuted;
+      ctx.textAlign = 'center';
+      ctx.font = `400 ${Math.round(w * 0.3)}px ${DISPLAY}`;
+      ctx.fillText(initials(draft.person), x + w / 2, y + h * 0.62);
+    }
+    ctx.restore();
+    ctx.save();
+    ctx.strokeStyle = 'rgba(232,169,74,.55)';
+    ctx.lineWidth = 2;
+    archPath(ctx, x - 12, y - 12, w + 24, h + 24);
+    ctx.stroke();
+    ctx.restore();
+  };
+  const fade = (ctx: CanvasRenderingContext2D, alpha: number, rise: number, draw: () => void) => {
+    if (alpha <= 0.001) return;
+    ctx.save();
+    ctx.globalAlpha *= alpha;
+    ctx.translate(0, (1 - alpha) * rise);
+    draw();
+    ctx.restore();
+  };
+
+  return (ctx, t) => {
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = C.night;
+    ctx.fillRect(0, 0, W, H);
+    glow(ctx, W / 2, 360, 520 * T.flicker(t), '232,169,74', 0.26 * T.phase(t, S.glow[0], S.glow[1]));
+    ctx.textAlign = 'center';
+
+    // 1 · The portrait, the name, the family's words.
+    const a = T.hold(t, 0, 8.1, 0.7);
+    fade(ctx, a, 0, () => {
+      fade(ctx, T.phase(t, S.portrait[0], S.portrait[1]), 40, () => portrait(ctx, t, 190, 150, 340, 425));
+      fade(ctx, T.phase(t, S.title[0], S.title[1]), 16, () => {
+        ctx.fillStyle = C.candle;
+        ctx.font = `600 18px ${SANS}`;
+        spaced(ctx, 'WITH DEEP SORROW', W / 2, 668, 5);
+      });
+      fade(ctx, T.phase(t, S.name[0], S.name[1]), 24, () => {
+        fit(ctx, name, (s) => `400 ${s}px ${DISPLAY}`, 64, 640);
+        ctx.fillStyle = C.onNight;
+        ctx.fillText(name, W / 2, 752);
+      });
+      fade(ctx, T.phase(t, S.dates[0], S.dates[1]), 12, () => {
+        ctx.fillStyle = C.onNightMuted;
+        ctx.font = `400 24px ${SANS}`;
+        ctx.fillText(dates, W / 2, 800);
+        ornament(ctx, W / 2, 850, 60, 'rgba(244,241,248,.25)');
+      });
+      fade(ctx, T.phase(t, S.words[0], S.words[1]), 18, () => {
+        ctx.fillStyle = C.onNight;
+        ctx.font = `italic 400 30px ${DISPLAY}`;
+        wrap(ctx, words, W / 2, 920, 600, 44, 3);
+      });
+    });
+
+    // 2 · Where and when, one gathering at a time.
+    const b = T.hold(t, 7.6, 12.8, 0.7);
+    fade(ctx, b, 0, () => {
+      portrait(ctx, t, 285, 120, 150, 188);
+      fit(ctx, name, (s) => `400 ${s}px ${DISPLAY}`, 44, 620);
+      ctx.fillStyle = C.onNight;
+      ctx.fillText(name, W / 2, 392);
+      ctx.fillStyle = C.candle;
+      ctx.font = `600 17px ${SANS}`;
+      spaced(ctx, rows.length ? 'PLEASE JOIN US' : 'FUNERAL DETAILS TO FOLLOW', W / 2, 452, 4);
+      const rowH = 150;
+      const top = 500 + Math.max(0, 4 - rows.length) * 36;
+      rows.forEach((r, i) => {
+        const on = T.phase(t, S.details[0] + i * S.detailStagger, S.details[1]);
+        fade(ctx, on, 30, () => {
+          const y = top + i * rowH;
+          ctx.fillStyle = C.night2;
+          ctx.beginPath();
+          ctx.roundRect(60, y, W - 120, rowH - 22, 24);
+          ctx.fill();
+          ctx.textAlign = 'left';
+          ctx.fillStyle = C.candle;
+          ctx.font = `600 16px ${SANS}`;
+          spaced(ctx, r.label, 96, y + 44, 2);
+          ctx.fillStyle = C.onNight;
+          ctx.font = `400 24px ${SANS}`;
+          lines(ctx, r.line, W - 192, 2).forEach((l, j) => ctx.fillText(l, 96, y + 82 + j * 30));
+          ctx.textAlign = 'center';
+        });
+      });
+    });
+
+    // 3 · The link to everything.
+    const c3 = T.phase(t, S.closing[0], S.closing[1]);
+    fade(ctx, c3, 30, () => {
+      ctx.fillStyle = C.candle;
+      ctx.font = `600 18px ${SANS}`;
+      spaced(ctx, 'DIRECTIONS, TIMES & LIVE UPDATES', W / 2, 260, 3);
+      fit(ctx, name, (s) => `400 ${s}px ${DISPLAY}`, 46, 620);
+      ctx.fillStyle = C.onNight;
+      ctx.fillText(name, W / 2, 336);
+      const q = 360;
+      ctx.fillStyle = C.onNight;
+      ctx.beginPath();
+      ctx.roundRect((W - q) / 2 - 28, 400, q + 56, q + 56, 32);
+      ctx.fill();
+      if (qr) ctx.drawImage(qr, (W - q) / 2, 428, q, q);
+      ctx.fillStyle = C.onNightMuted;
+      ctx.font = `400 22px ${SANS}`;
+      ctx.fillText('Scan, or open', W / 2, 892);
+      ctx.fillStyle = C.onNight;
+      ctx.font = `600 26px ${SANS}`;
+      fit(ctx, bare(url), (s) => `600 ${s}px ${SANS}`, 26, 640, 16);
+      ctx.fillText(bare(url), W / 2, 934);
+      ornament(ctx, W / 2, 1010, 60, 'rgba(244,241,248,.25)');
+      if (brand?.name) {
+        ctx.fillStyle = C.onNightMuted;
+        ctx.font = `400 20px ${SANS}`;
+        ctx.fillText(`With ${brand.name}`, W / 2, 1070);
+      }
+      brandMark(ctx, W / 2 - 14, H - 110, 28, 'rgba(201,184,232,.8)');
+    });
+  };
+}

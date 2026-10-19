@@ -12,7 +12,7 @@ export const PRODUCT = {
   features: [
     'Memorial page with Live Funeral Mode',
     'Funeral journey with one-tap directions',
-    'QR code, WhatsApp cards and printable programme',
+    'QR code, WhatsApp cards, a WhatsApp status video and printable programme',
     'Keepsake book and keepsake card',
     'Public for a full year, so it can be updated for the tombstone unveiling',
   ],

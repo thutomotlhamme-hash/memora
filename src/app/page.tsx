@@ -105,7 +105,7 @@ export default function Home() {
             </article>
             <article className="hl-card">
               <p className="hl-cap">
-                <strong>One QR code. Every keepsake.</strong> WhatsApp cards, a printable programme and a keepsake book, made for you.
+                <strong>One QR code. Every keepsake.</strong> WhatsApp cards, a moving status video, a printable programme and a keepsake book, made for you.
               </p>
               <div className="hl-visual">
                 <KeepsakeStack />

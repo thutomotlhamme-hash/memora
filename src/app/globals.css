@@ -2308,3 +2308,19 @@ body:has(.sl-map) .proc-card { display: none; }
 .hl-dots button, button.text-link { position: relative; }
 .hl-dots button::after { content: ''; position: absolute; inset: -14px -6px; }
 button.text-link::after { content: ''; position: absolute; inset: -11px -4px; }
+
+/* Moving keepsake: the WhatsApp status video */
+.status-video-stage { position: relative; display: grid; place-items: center; }
+.status-video-stage canvas, .status-video-stage video { width: auto; max-width: 100%; height: 340px; aspect-ratio: 9 / 16; border-radius: 14px; background: #15121c; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+.status-video-rec { position: absolute; left: 12px; right: 12px; bottom: 12px; padding: 8px 12px 12px; border-radius: 12px; background: rgba(21,18,28,.86); color: #f4f1f8; font-size: 13px; overflow: hidden; }
+.status-video-bar { position: absolute; left: 0; bottom: 0; height: 3px; background: #e8a94a; transition: width .2s linear; }
+.rec-dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: #e5484d; animation: rec-pulse 1s ease-in-out infinite; }
+@keyframes rec-pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .rec-dot { animation: none; } }
+.artifact.status-video { grid-column: 1 / -1; }
+.artifact.status-video .preview { height: auto; padding: 18px; align-items: center; }
+.status-video-stage canvas, .status-video-stage video { height: min(62vh, 520px); }
+@media (min-width: 760px) {
+  .artifact.status-video { grid-template-columns: minmax(300px, 380px) 1fr; grid-template-rows: auto; align-items: center; }
+  .artifact.status-video .body { padding-right: 32px; }
+}

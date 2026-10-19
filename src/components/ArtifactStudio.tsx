@@ -7,6 +7,7 @@ import * as A from '@/lib/artifacts';
 import { displayName, type Draft } from '@/lib/memorial';
 import type { ThumbKind } from '@/lib/artifacts';
 import { KeepsakeThumb } from './KeepsakeThumb';
+import { StatusVideo } from './StatusVideo';
 import { useToast } from './Toast';
 
 type Item = {
@@ -145,6 +146,7 @@ export function ArtifactStudio({
         </div>
       )}
       <div className="artifact-grid">
+        {origin && <StatusVideo draft={draft} url={url} slug={slug} brand={printBrand} />}
         {ITEMS.map((item) => (
           <article className="artifact" key={item.key}>
             <div className={`preview ${item.dark ? 'dark' : ''}`}>

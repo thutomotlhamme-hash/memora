@@ -68,7 +68,8 @@ export async function loadRunSnapshot(admin: SupabaseClient, caseId: string): Pr
     liveKey: loaded.meta.liveKey ?? null,
     updatedAt: loaded.meta.updatedAt ?? '',
     procession,
-    done: ((ran?.run_done as string[] | null) ?? []).filter((k) => loaded.draft.programme.items.some((i) => i.id === k)),
+    // Items that ran, plus 'left:<stop>' markers: the procession left for that stop.
+    done: ((ran?.run_done as string[] | null) ?? []).filter((k) => k.startsWith('left:') || loaded.draft.programme.items.some((i) => i.id === k)),
   };
 }
 

@@ -8,6 +8,7 @@ import { PROGRAMME_PARTS, PROGRAMME_TYPE_LABELS, partLabel, partOf, partStart, p
 import type { ProcessionRecord } from '@/lib/procession';
 import { ProcessionControl, type ProcessionHandle } from './ProcessionControl';
 import { partsForStop } from '@/lib/stage';
+import { ConfirmSheet } from '@/components/ConfirmSheet';
 import { FUNERAL_ENDED, dayOfPart, endedDay, endedKey, type RunDay } from '@/lib/live';
 import { durations, fromMinutes, insertItem, moveItem, shiftFrom, shiftTodaysStops, startItem, toMinutes } from '@/lib/runsheet';
 
@@ -200,15 +201,25 @@ export function RunSheet({ token, initial }: { token: string; initial: RunSnapsh
   // hand over from the programme to the map.
   const procRef = useRef<ProcessionHandle>(null);
   const pinned = (s: Stop) => Number.isFinite(s.lat) && Number.isFinite(s.lng) && !(s.lat === 0 && s.lng === 0);
-  const dayStops = [...todaysStops].sort((a, b) => a.time.localeCompare(b.time));
+  // The funeral day's stops: today's, or (running it on another day, e.g. a rehearsal) the service day's.
+  const serviceDay = [...snap.journey].filter((s) => s.date && partsForStop(s).includes('service')).sort((a, b) => a.date.localeCompare(b.date))[0]?.date ?? '';
+  const dayStops = [...(todaysStops.some((s) => partsForStop(s).includes('service')) ? todaysStops : snap.journey.filter((s) => s.date === serviceDay))].sort((a, b) =>
+    a.time.localeCompare(b.time),
+  );
   const serviceAt = dayStops.findIndex((s) => partsForStop(s).includes('service'));
-  const leaveTo = serviceAt >= 0 ? (dayStops.slice(serviceAt + 1).find(pinned) ?? null) : null;
+  // Where the procession goes after the service (the cemetery or crematorium). The graveside can't start until it has left.
+  const leaveTo = serviceAt >= 0 ? (dayStops.slice(serviceAt + 1).find((s) => partsForStop(s).includes('graveside')) ?? dayStops[serviceAt + 1] ?? null) : null;
+  const canTrack = Boolean(leaveTo && pinned(leaveTo));
+  const leftKey = leaveTo ? `left:${leaveTo.id}` : '';
+  const departed = Boolean(leftKey && (doneSet.has(leftKey) || items.some((i) => partOf(i) === 'graveside' && (doneSet.has(i.id) || i.id === snap.liveKey))));
+  const [gate, setGate] = useState<ProgrammeItem | null>(null);
+  const [gateSure, setGateSure] = useState(false);
   const liveItem = liveIndex >= 0 ? items[liveIndex] : null;
   // Many MCs put the departure in the programme itself ("Procession to the cemetery").
   const isDeparture = (i: ProgrammeItem | null) => Boolean(i && /\b(procession|depart(ure|s|ing)?|leav(e|es|ing)|off to the (cemetery|grave))\b/i.test(i.title));
   const departureNext = Boolean(runDay === 'day' && leaveTo && isDeparture(nextItem));
   const lastBeforeLeaving = Boolean(
-    runDay === 'day' && liveItem && leaveTo && !isDeparture(liveItem) && (departureNext || (partOf(liveItem) === 'service' && (!nextItem || partOf(nextItem) !== 'service'))),
+    runDay === 'day' && !departed && liveItem && leaveTo && !isDeparture(liveItem) && (departureNext || (partOf(liveItem) === 'service' && (!nextItem || partOf(nextItem) !== 'service'))),
   );
   const sharing = Boolean(snap.procession && snap.procession.status !== 'ENDED');
   const sharingTo = sharing ? (snap.journey.find((st) => st.id === snap.procession?.toStopId) ?? null) : null;
@@ -229,11 +240,21 @@ export function RunSheet({ token, initial }: { token: string; initial: RunSnapsh
     return { journey, stopTimes: byId };
   };
 
-  const start = (key: string) => {
+  const start = (key: string, opts: { left?: boolean } = {}) => {
+    const target = items.find((i) => i.id === key);
+    // The graveside comes after the procession: never jump straight there.
+    if (target && leaveTo && partOf(target) === 'graveside' && !departed && !opts.left) {
+      setGateSure(false);
+      setGate(target);
+      return;
+    }
+    // Their own "Procession to the cemetery" item counts as leaving.
+    const leaving = Boolean(target && leaveTo && runDay === 'day' && !departed && isDeparture(target));
     const { items: next, delay } = startItem(items, key, new Date(), shiftOnStart);
     const stops = shiftOnStart ? stopShift(delay) : {};
-    const done = withDone([snap.liveKey !== key ? snap.liveKey : null], [key]);
+    const done = withDone([snap.liveKey !== key ? snap.liveKey : null, opts.left || leaving ? leftKey : null], [key]);
     commit({ programme: next, liveKey: key, done, ...(stops.journey ? { journey: stops.journey } : {}) }, { programme: next, liveKey: key, done, stopTimes: stops.stopTimes });
+    if (leaving && canTrack && leaveTo) procRef.current?.startTo(leaveTo.id);
     const title = items.find((i) => i.id === key)?.title ?? 'Item';
     if (shiftOnStart && delay > 0) toast(`${title} started ${delay} min late. Everything after it moved ${delay} min later.`);
     else if (shiftOnStart && delay < 0) toast(`${title} started ${-delay} min early. Everything after it moved earlier.`);
@@ -249,16 +270,21 @@ export function RunSheet({ token, initial }: { token: string; initial: RunSnapsh
 
   const leave = () => {
     if (!leaveTo) return;
-    if (departureNext && nextItem) {
+    setGate(null);
+    if (departureNext && nextItem && !isDeparture(liveItem)) {
       // Their own departure item goes live, and the procession starts with it.
-      start(nextItem.id);
+      const { items: next } = startItem(items, nextItem.id, new Date(), false);
+      const done = withDone([snap.liveKey, leftKey], [nextItem.id]);
+      commit({ programme: next, liveKey: nextItem.id, done }, { programme: next, liveKey: nextItem.id, done });
     } else {
       const key = endedKey('day');
-      const done = withDone([snap.liveKey]);
+      const done = withDone([snap.liveKey, leftKey]);
       commit({ liveKey: key, done }, { liveKey: key, done });
     }
-    procRef.current?.startTo(leaveTo.id);
-    toast(`Leaving for ${leaveTo.title}. Guests’ screens are switching to the procession map.`);
+    if (canTrack) {
+      procRef.current?.startTo(leaveTo.id);
+      toast(`Leaving for ${leaveTo.title}. Guests’ screens are switching to the procession map.`);
+    } else toast(`Leaving for ${leaveTo.title}. Guests see that the procession is on the way. (Pin ${leaveTo.title} on the map to share it live next time.)`);
   };
 
   const arrive = (item: ProgrammeItem) => {
@@ -549,7 +575,12 @@ export function RunSheet({ token, initial }: { token: string; initial: RunSnapsh
           </div>
         )}
         <div className="row" style={{ marginTop: 14 }}>
-          {liveIndex < 0 && dayDone && graveNext && (
+          {liveIndex < 0 && dayDone && graveNext && leaveTo && !departed && (
+            <button className="btn on-night candle" type="button" onClick={leave}>
+              Leave for {leaveTo.title} →
+            </button>
+          )}
+          {liveIndex < 0 && dayDone && graveNext && (departed || !leaveTo) && (
             <button className="btn on-night primary" type="button" onClick={() => arrive(graveNext)}>
               {sharing ? 'Arrived · start' : 'Start the graveside'}: {graveNext.title}
             </button>
@@ -600,6 +631,43 @@ export function RunSheet({ token, initial }: { token: string; initial: RunSnapsh
             Undo
           </button>
         </div>
+      )}
+
+      {gate && leaveTo && (
+        <ConfirmSheet
+          open
+          title={`The procession to ${leaveTo.title} comes first`}
+          points={[
+            `${gate.title} is at the graveside. It unlocks once the procession has left for ${leaveTo.title}.`,
+            canTrack
+              ? 'Leaving starts sharing the procession from this phone, so guests can follow it on the map and see when it will arrive.'
+              : `${leaveTo.title} has no map pin, so guests will see that the procession is on the way, without a live map.`,
+          ]}
+          confirm={`Leave for ${leaveTo.title} →`}
+          tone="accent"
+          onCancel={() => setGate(null)}
+          onConfirm={leave}
+        >
+          <label className="confirm-check" style={{ background: 'transparent', padding: 0 }}>
+            <input type="checkbox" checked={gateSure} onChange={(e) => setGateSure(e.target.checked)} />
+            <span>
+              We’re already at {leaveTo.title} (no procession today).{' '}
+              {gateSure && (
+                <button
+                  type="button"
+                  className="text-link"
+                  onClick={() => {
+                    const g = gate;
+                    setGate(null);
+                    start(g.id, { left: true });
+                  }}
+                >
+                  Start {gate.title} now
+                </button>
+              )}
+            </span>
+          </label>
+        </ConfirmSheet>
       )}
 
       <ProcessionControl

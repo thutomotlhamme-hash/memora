@@ -198,6 +198,7 @@ export function StoryStep({ draft, update, nav, caseId }: { draft: Draft; update
                           <h4>
                             {item.time && <span className="muted">{item.time} · </span>}
                             {item.title}
+                            {item.hold && <span className="pill" style={{ marginLeft: 8 }}>Waits for the MC</span>}
                           </h4>
                           {(item.presenter || item.detail) && <p>{[item.presenter, item.detail].filter(Boolean).join(' · ')}</p>}
                         </div>
@@ -294,6 +295,13 @@ export function StoryStep({ draft, update, nav, caseId }: { draft: Draft; update
                   <input className="input" id="itemDetail" value={form.detail} onChange={(e) => setForm({ ...form, detail: e.target.value })} placeholder="Hymn number, verse or note" />
                 </div>
               </div>
+              <label className="check" style={{ marginTop: 14 }}>
+                <input type="checkbox" checked={Boolean(form.hold)} onChange={(e) => setForm({ ...form, hold: e.target.checked || undefined })} />
+                <span>
+                  Wait for the MC: don’t move on at the next time
+                  <span className="hint" style={{ display: 'block' }}>Auto-run stays on it past the next item’s time until the MC taps Next (or an hour later). For a sermon or tributes that may run long.</span>
+                </span>
+              </label>
               {formError && (
                 <div className="note error" role="alert" style={{ marginTop: 14 }}>
                   {formError}

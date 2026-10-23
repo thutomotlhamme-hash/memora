@@ -62,6 +62,8 @@ export interface ProgrammeItem {
   title: string;
   presenter: string;
   detail: string;
+  /** May run long (a sermon, tributes): auto-run stays on it until the MC taps Next. */
+  hold?: boolean;
 }
 
 /** One evening of prayer at the family home in the week before the funeral. */
@@ -541,6 +543,7 @@ export function normaliseDraft(input: unknown): Draft {
           title: str(i?.title, 200),
           presenter: str(i?.presenter, 200),
           detail: str(i?.detail, 1000),
+          ...(i?.hold === true ? { hold: true } : {}),
         }))
         .filter((i: ProgrammeItem) => i.title.trim()),
       releaseAt: isoTime(raw.programme?.releaseAt),

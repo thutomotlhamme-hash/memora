@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { demoDraft } from '../src/lib/demo.ts';
-import { liveFuneralState, liveProgrammeState } from '../src/lib/live.ts';
+import { AUTO_RUN, autoFrom, isAutoKey, liveFuneralState, liveProgrammeState } from '../src/lib/live.ts';
 import { capitaliseName, emptyDraft, journeyGate, normaliseDraft, readiness, slugify, type Draft } from '../src/lib/memorial.ts';
 
 const complete = (): Draft => {
@@ -198,4 +198,31 @@ test('stops must follow in time order', async () => {
   const d = complete();
   d.journey = [...d.journey].reverse();
   assert.equal(journeyGate(d).ready, false);
+});
+
+test('auto-run waits on a held item until the MC taps Next, or an hour after', () => {
+  const item = (id: string, time: string, hold = false) => ({ id, part: 'service' as const, type: 'custom' as const, time, title: id, presenter: '', detail: '', ...(hold ? { hold } : {}) });
+  const p = { mode: 'formal' as const, items: [item('welcome', '10:00'), item('sermon', '10:10', true), item('hymn', '10:40'), item('blessing', '10:50')] };
+  // Not held yet: the clock moves on as planned.
+  assert.equal(liveProgrammeState(p, at('10:20'), AUTO_RUN)?.current?.id, 'sermon');
+  // The sermon runs past the hymn's time: it stays on, and says so.
+  const held = liveProgrammeState(p, at('10:55'), AUTO_RUN);
+  assert.equal(held?.current?.id, 'sermon');
+  assert.equal(held?.next?.id, 'hymn');
+  assert.equal(held?.holding, true);
+  // The MC taps Next: the hymn has started and the hold is over (on the day, Next also moves later times).
+  assert.equal(liveProgrammeState(p, at('10:45'), autoFrom('hymn'))?.current?.id, 'hymn');
+  assert.equal(liveProgrammeState(p, at('10:45'), autoFrom('hymn'))?.holding, undefined);
+  // Next can start an item before its time.
+  assert.equal(liveProgrammeState(p, at('10:30'), autoFrom('hymn'))?.current?.id, 'hymn');
+  // Nobody taps: it lets go an hour after the hymn was due.
+  assert.equal(liveProgrammeState(p, at('11:40'), AUTO_RUN)?.current?.id, 'blessing');
+  // Unheld programmes are unchanged.
+  const plain = { ...p, items: p.items.map(({ hold: _h, ...i }) => i) };
+  assert.equal(liveProgrammeState(plain, at('10:55'), null)?.current?.id, 'blessing');
+  assert.ok(isAutoKey(null) && isAutoKey(AUTO_RUN) && isAutoKey(autoFrom('x')) && !isAutoKey('x') && !isAutoKey('ended:day'));
+  // The flag survives saving and loading, and is left off when not set.
+  const d = normaliseDraft({ programme: { mode: 'formal', items: [{ ...p.items[1] }, { ...p.items[0], hold: 'yes' }] } });
+  assert.equal(d.programme.items[0].hold, true);
+  assert.equal('hold' in d.programme.items[1], false);
 });

@@ -78,6 +78,11 @@ export const endedKey = (day: RunDay) => `ended:${day}`;
 export const FUNERAL_ENDED = 'ended:funeral';
 /** No one is running the programme by hand: each item shows as happening now at its planned time. */
 export const AUTO_RUN = 'auto';
+/** Still auto-running, but the MC tapped Next to start this item: the programme is at least here, and any hold before it is over. */
+export const autoFrom = (itemId: string) => `${AUTO_RUN}@${itemId}`;
+export const isAutoKey = (liveKey: string | null | undefined) => !liveKey || liveKey === AUTO_RUN || liveKey.startsWith(`${AUTO_RUN}@`);
+/** A held item lets go by itself this long after the next item was due, in case nobody taps Next. */
+export const HOLD_MAX_MINUTES = 60;
 export function endedDay(liveKey: string | null | undefined): RunDay | null {
   return liveKey === 'ended:vigil' ? 'vigil' : liveKey === 'ended:day' || liveKey === FUNERAL_ENDED ? 'day' : null;
 }
@@ -94,7 +99,7 @@ export function liveProgrammeState(
   liveKey?: string | null,
   /** Which parts are happening today: the vigil evening, or the service day (service + graveside). */
   parts: ProgrammePart[] = ['service', 'graveside'],
-): { current: ProgrammeItem | null; next: ProgrammeItem | null } | null {
+): { current: ProgrammeItem | null; next: ProgrammeItem | null; holding?: boolean } | null {
   if (programme.mode !== 'formal') return null;
   const items = programme.items.filter((i) => parts.includes(partOf(i)));
   const ended = endedDay(liveKey);
@@ -107,14 +112,24 @@ export function liveProgrammeState(
   const timed = items.filter((i) => timeToMinutes(i.time) != null);
   if (!timed.length) return null;
   const minutes = now.getHours() * 60 + now.getMinutes();
-  let current: ProgrammeItem | null = null;
-  let next: ProgrammeItem | null = null;
-  for (const item of timed) {
-    if ((timeToMinutes(item.time) ?? 0) <= minutes) current = item;
-    else {
-      next = item;
+  const at = (k: number) => timeToMinutes(timed[k].time) ?? 0;
+  let ci = -1;
+  while (ci + 1 < timed.length && at(ci + 1) <= minutes) ci++;
+  // The MC moved the auto-run on to this item: it's started, and holds before it are over.
+  const from = liveKey?.startsWith(`${AUTO_RUN}@`) ? timed.findIndex((i) => i.id === liveKey.slice(AUTO_RUN.length + 1)) : -1;
+  let holding = false;
+  for (let k = Math.max(from, 0); k < ci; k++) {
+    if (timed[k].hold && minutes < at(k + 1) + HOLD_MAX_MINUTES) {
+      ci = k;
+      holding = true;
       break;
     }
   }
-  return current || next ? { current, next } : null;
+  if (from > ci) {
+    ci = from;
+    holding = false;
+  }
+  const current = ci >= 0 ? timed[ci] : null;
+  const next = timed[ci + 1] ?? null;
+  return current || next ? { current, next, ...(holding ? { holding } : {}) } : null;
 }

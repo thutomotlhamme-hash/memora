@@ -20,7 +20,7 @@ const CASE_COLUMNS =
 const PERSON_COLUMNS = 'first_name,last_name,preferred_name,birth_date,passing_date,portrait_path';
 const STOP_COLUMNS =
   'id,stop_key,stop_type,title,event_date,event_time,departure_time,address_text,landmark,parking_notes,transport_notes,notes,latitude,longitude,sort_order';
-const ITEM_COLUMNS = 'id,item_key,part,item_type,start_time,title,presenter,detail,sort_order';
+const ITEM_COLUMNS = 'id,item_key,part,item_type,start_time,title,presenter,detail,hold,sort_order';
 
 const hhmm = (v: unknown) => (v ? String(v).slice(0, 5) : '');
 
@@ -68,6 +68,7 @@ function rowsToDraft(c: Row, person: Row | null, stops: Row[], items: Row[], por
           title: i.title,
           presenter: i.presenter,
           detail: i.detail,
+          ...(i.hold ? { hold: true } : {}),
         }),
       ),
     },

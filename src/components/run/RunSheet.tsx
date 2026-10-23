@@ -10,7 +10,7 @@ import { ProcessionControl, type ProcessionHandle } from './ProcessionControl';
 import { partsForStop } from '@/lib/stage';
 import { ConfirmSheet } from '@/components/ConfirmSheet';
 import { QuickPicks } from '@/components/editor/QuickPicks';
-import { AUTO_RUN, FUNERAL_ENDED, dayOfPart, endedDay, endedKey, liveProgrammeState, type RunDay } from '@/lib/live';
+import { AUTO_RUN, FUNERAL_ENDED, autoFrom, dayOfPart, endedDay, endedKey, isAutoKey, liveProgrammeState, type RunDay } from '@/lib/live';
 import { afterPicks, durations, fromMinutes, insertItem, moveItem, shiftFrom, shiftTodaysStops, startItem, toMinutes } from '@/lib/runsheet';
 
 // The funeral-day coordinator's console. Every change is shown at once, saved in
@@ -183,7 +183,7 @@ export function RunSheet({ token, initial }: { token: string; initial: RunSnapsh
   const liveIndex = snap.liveKey ? items.findIndex((i) => i.id === snap.liveKey) : -1;
   // Auto-run (the default): until someone takes over, the clock moves the programme on and
   // guests see each item at its planned time. Taking over hands it to a person; they can hand it back.
-  const isAuto = !snap.liveKey || snap.liveKey === AUTO_RUN;
+  const isAuto = isAutoKey(snap.liveKey);
   // The night vigil and the funeral day run on their own: start, move through, finish.
   const todays = snap.journey.filter((st) => st.date === localDateKey());
   const vigilNight = todays.some((st) => st.type === 'vigil') && !todays.some((st) => st.type !== 'vigil');
@@ -192,7 +192,7 @@ export function RunSheet({ token, initial }: { token: string; initial: RunSnapsh
   const inDay = (i: ProgrammeItem) => dayOfPart(partOf(i)) === runDay;
   const firstItem = items.find(inDay) ?? null;
   const dayItems = items.filter(inDay);
-  const autoState = isAuto && now ? liveProgrammeState({ mode: 'formal', items } as Parameters<typeof liveProgrammeState>[0], now, null, runDay === 'vigil' ? ['vigil'] : ['service', 'graveside']) : null;
+  const autoState = isAuto && now ? liveProgrammeState({ mode: 'formal', items } as Parameters<typeof liveProgrammeState>[0], now, snap.liveKey, runDay === 'vigil' ? ['vigil'] : ['service', 'graveside']) : null;
   const dayPos = liveIndex >= 0 ? dayItems.indexOf(items[liveIndex]) : -1;
   const nextItem = liveIndex >= 0 ? (items.slice(liveIndex + 1).find(inDay) ?? null) : null;
   const dayDone = endedDay(snap.liveKey) === runDay;
@@ -306,6 +306,35 @@ export function RunSheet({ token, initial }: { token: string; initial: RunSnapsh
     commit({ liveKey: AUTO_RUN, done }, { liveKey: AUTO_RUN, done });
     toast('Auto-run is on. Guests see each item as it comes up at its planned time. No one needs to tap.');
   };
+  /**
+   * Auto-run, moved on by hand: this item starts now and everything after it moves to
+   * match, so the clock carries on from the new times. Hours off the plan (a rehearsal)
+   * changes nothing.
+   */
+  const nextNow = (item: ProgrammeItem) => {
+    if (leaveTo && partOf(item) === 'graveside' && !departed) {
+      setGateSure(false);
+      setGate(item);
+      return;
+    }
+    const { items: next, delay } = startItem(items, item.id, new Date(), shiftOnStart);
+    if (next === items) return toast('Practising before the day? Times stay as planned; on the day, Next moves them.');
+    const stops = shiftOnStart ? stopShift(delay) : {};
+    const prevKey = autoState?.current?.id;
+    const done = withDone([prevKey && prevKey !== item.id ? prevKey : null], [item.id]);
+    commit(
+      { programme: next, liveKey: autoFrom(item.id), done, ...(stops.journey ? { journey: stops.journey } : {}) },
+      { programme: next, liveKey: autoFrom(item.id), done, stopTimes: stops.stopTimes },
+    );
+    toast(
+      delay > 0
+        ? `${item.title} is on now, ${delay} min behind plan. What follows moved ${delay} min later; auto-run carries on.`
+        : delay < 0
+          ? `${item.title} is on now, ${-delay} min early. What follows moved earlier; auto-run carries on.`
+          : `${item.title} is on now. Auto-run carries on.`,
+    );
+  };
+
   /** Back to running it by hand, from the item the clock is on (its time stays as planned). */
   const takeOver = () => {
     const key = autoState?.current?.id ?? null;
@@ -547,30 +576,31 @@ export function RunSheet({ token, initial }: { token: string; initial: RunSnapsh
         )}
         {isAuto ? (
           <>
-            <div className="k">Auto-run · following the planned times</div>
+            <div className="k">{autoState?.holding ? 'Auto-run · holding until you tap Next' : 'Auto-run · following the planned times'}</div>
             <div className="t">{autoState?.current ? autoState.current.title : autoState?.next ? `Starts at ${autoState.next.time}` : 'Nothing more today'}</div>
             {autoState?.current?.presenter && <div className="p">{autoState.current.presenter}</div>}
             {autoState?.current && autoState.next && (
               <div className="run-upnext">
-                <span>Up next</span>
+                <span>{autoState.holding ? 'Waiting' : 'Up next'}</span>
                 {autoState.next.time && <b>{autoState.next.time}</b>}
                 {autoState.next.title}
               </div>
             )}
             <p className="run-note" style={{ marginTop: 10 }}>
-              Guests see each item as “happening now” at its time. Running late? Use “Running late” below and everything still to come moves.
+              {autoState?.holding
+                ? `${autoState.current!.title} is running long, so it stays “happening now” for guests. Tap Next when it ends; the times after it follow.`
+                : 'Guests see each item as “happening now” at its time. Moving on sooner or later? Tap Next: it starts now and the times after it follow.'}
             </p>
             <div className="row" style={{ marginTop: 14 }}>
-              {autoState?.current ? (
-                <button className="btn on-night primary" type="button" onClick={takeOver}>
-                  Take over and run it by hand
+              {(autoState?.current ? autoState.next : (autoState?.next ?? firstItem)) && (
+                <button className="btn on-night primary" type="button" onClick={() => nextNow((autoState?.current ? autoState.next : (autoState?.next ?? firstItem))!)}>
+                  {autoState?.current ? 'Next' : 'Start now'}: {(autoState?.current ? autoState.next : (autoState?.next ?? firstItem))!.title}
                 </button>
-              ) : (
-                firstItem && (
-                  <button className="btn on-night primary" type="button" onClick={() => start(firstItem.id)}>
-                    Start now by hand: {firstItem.title}
-                  </button>
-                )
+              )}
+              {autoState?.current && (
+                <button className="btn on-night" type="button" onClick={takeOver}>
+                  Run it by hand
+                </button>
               )}
               {leaveTo && !departed && runDay === 'day' && autoState?.current && partOf(autoState.current) === 'service' && (!autoState.next || partOf(autoState.next) !== 'service') && (
                 <button className="btn on-night candle" type="button" onClick={leave}>
@@ -817,6 +847,7 @@ export function RunSheet({ token, initial }: { token: string; initial: RunSnapsh
                     {state === 'now' && <span className="pill live dot">Now</span>}
                     {state === 'next' && <span className="pill">Next</span>}
                     {state === 'done' && <span className="pill ok">Done</span>}
+                    {item.hold && <span className="pill">Waits for the MC</span>}
                   </span>
                   <strong>{item.title}</strong>
                   {(item.presenter || item.detail) && <p>{[item.presenter, item.detail].filter(Boolean).join(' · ')}</p>}
@@ -1000,6 +1031,13 @@ function ItemEditor({
           <label htmlFor="run-detail">Note for guests</label>
           <input id="run-detail" className="input" value={item.detail} maxLength={1000} onChange={(e) => set('detail', e.target.value)} placeholder="Optional, e.g. Hymn 42, page 18" />
         </div>
+        <label className="check">
+          <input type="checkbox" checked={Boolean(item.hold)} onChange={(e) => set('hold', e.target.checked || undefined)} />
+          <span>
+            Wait for the MC: don’t move on at the next time
+            <span className="hint" style={{ display: 'block' }}>Auto-run stays on it past the next item’s time until the MC taps Next (or an hour later). For a sermon or tributes that may run long.</span>
+          </span>
+        </label>
         <div className="row" style={{ justifyContent: 'space-between' }}>
           {onRemove ? (
             <button className="btn sm danger" type="button" onClick={onRemove}>

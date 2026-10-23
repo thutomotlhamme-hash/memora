@@ -20,6 +20,7 @@ import {
 import { PlaceSearch } from './PlaceSearch';
 import { PrayerWeekEditor } from './PrayerWeekEditor';
 import { LIKELY_TIMES, QuickPicks, likelyDays } from './QuickPicks';
+import { lengthPicks } from '@/lib/runsheet';
 import { PanelFoot, type Nav, type Update } from './shared';
 
 const MapPicker = dynamic(() => import('./MapPicker').then((m) => m.MapPicker), {
@@ -254,7 +255,8 @@ export function JourneyStep({ draft, update, nav }: { draft: Draft; update: Upda
                 <div className="field">
                   <label htmlFor="stopDepart">Ends at</label>
                   <input id="stopDepart" className="input" type="time" value={form.departTime} onChange={(e) => setForm({ ...form, departTime: e.target.value })} />
-                  <span className="hint">Optional. When everyone leaves for the next stop.</span>
+                  {form.time && <QuickPicks label="How long it lasts" picks={lengthPicks(form.time)} value={form.departTime} onPick={(departTime) => setForm({ ...form, departTime })} />}
+                  <span className="hint">Optional. When everyone leaves for the next stop.{form.time ? ' Tap how long it lasts.' : ''}</span>
                 </div>
               </div>
 

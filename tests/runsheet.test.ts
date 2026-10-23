@@ -101,3 +101,13 @@ test('after an early start nothing still to come is timed before it', () => {
   const { items } = startItem(service(), 'welcome', new Date('2026-09-29T09:00:00'), true);
   for (const t of times(items).slice(1)) assert.ok(t.split('@')[1] >= '09:00', t);
 });
+
+test('quick picks: minutes after the item before, and how long a gathering lasts', async () => {
+  const { afterPicks, lengthPicks, gapLabel } = await import('../src/lib/runsheet.ts');
+  assert.deepEqual(afterPicks('10:00').map((p) => `${p.label}=${p.value}`), ['+5 min=10:05', '+10 min=10:10', '+15 min=10:15', '+20 min=10:20', '+30 min=10:30', '+1 h=11:00']);
+  assert.deepEqual(lengthPicks('09:00').map((p) => `${p.label}=${p.value}`), ['30 min=09:30', '1 h=10:00', '1 h 30=10:30', '2 h=11:00', '3 h=12:00']);
+  assert.deepEqual(afterPicks(''), [], 'no time before it, no relative picks');
+  assert.equal(gapLabel(90), '+1 h 30');
+  // Late at night the day ends at 23:59: no duplicate chips.
+  assert.equal(new Set(lengthPicks('22:30').map((p) => p.value)).size, lengthPicks('22:30').length);
+});

@@ -135,3 +135,29 @@ export function shiftTodaysStops(journey: Stop[], today: string, now: Date, minu
       departTime: s.departTime && future(s.departTime) ? addMinutes(s.departTime, minutes) : s.departTime,
     }));
 }
+
+/** "+5 min", "1 h 30": how a gap or a length reads on a quick-pick chip. */
+export function gapLabel(minutes: number, plus = true): string {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  const text = h ? `${h} h${m ? ` ${m}` : ''}` : `${m} min`;
+  return plus ? `+${text}` : text;
+}
+
+/** One-tap start times for an item: so many minutes after the item before it. */
+export function afterPicks(prevTime: string, gaps = [5, 10, 15, 20, 30, 60]): { label: string; value: string }[] {
+  if (toMinutes(prevTime) == null) return [];
+  const seen = new Set<string>();
+  return gaps
+    .map((g) => ({ label: gapLabel(g), value: addMinutes(prevTime, g) }))
+    .filter((p) => p.value !== prevTime && !seen.has(p.value) && seen.add(p.value));
+}
+
+/** One-tap end times for a gathering that starts at `start`: half an hour to three hours. */
+export function lengthPicks(start: string, lengths = [30, 60, 90, 120, 180]): { label: string; value: string }[] {
+  if (toMinutes(start) == null) return [];
+  const seen = new Set<string>();
+  return lengths
+    .map((l) => ({ label: gapLabel(l, false), value: addMinutes(start, l) }))
+    .filter((p) => p.value !== start && !seen.has(p.value) && seen.add(p.value));
+}

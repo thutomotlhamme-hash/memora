@@ -9,8 +9,9 @@ import type { ProcessionRecord } from '@/lib/procession';
 import { ProcessionControl, type ProcessionHandle } from './ProcessionControl';
 import { partsForStop } from '@/lib/stage';
 import { ConfirmSheet } from '@/components/ConfirmSheet';
+import { QuickPicks } from '@/components/editor/QuickPicks';
 import { AUTO_RUN, FUNERAL_ENDED, dayOfPart, endedDay, endedKey, liveProgrammeState, type RunDay } from '@/lib/live';
-import { durations, fromMinutes, insertItem, moveItem, shiftFrom, shiftTodaysStops, startItem, toMinutes } from '@/lib/runsheet';
+import { afterPicks, durations, fromMinutes, insertItem, moveItem, shiftFrom, shiftTodaysStops, startItem, toMinutes } from '@/lib/runsheet';
 
 // The funeral-day coordinator's console. Every change is shown at once, saved in
 // the background, and reaches guests' memorial pages within half a minute.
@@ -892,6 +893,7 @@ export function RunSheet({ token, initial }: { token: string; initial: RunSnapsh
           key={editing.item.id}
           initial={editing.item}
           isNew={editing.afterIndex !== null}
+          prev={editing.afterIndex !== null ? (items[editing.afterIndex] ?? null) : (items[items.findIndex((i) => i.id === editing.item.id) - 1] ?? null)}
           onCancel={() => setEditing(null)}
           onSave={(item) => saveEdit(item, editing.afterIndex)}
           onRemove={editing.afterIndex === null ? () => remove(editing.item) : undefined}
@@ -933,12 +935,15 @@ function SaveBadge({ state, onRetry }: { state: SaveState; onRetry: () => void }
 function ItemEditor({
   initial,
   isNew,
+  prev,
   onSave,
   onCancel,
   onRemove,
 }: {
   initial: ProgrammeItem;
   isNew: boolean;
+  /** The item before it, so its time can be one tap: "+10 min". */
+  prev: ProgrammeItem | null;
   onSave: (item: ProgrammeItem) => void;
   onCancel: () => void;
   onRemove?: () => void;
@@ -983,6 +988,7 @@ function ItemEditor({
           <div className="field">
             <label htmlFor="run-time">Time</label>
             <input id="run-time" className="input" type="time" value={item.time} onChange={(e) => set('time', e.target.value)} />
+            {prev?.time && <QuickPicks label={`Minutes after ${prev.title}`} picks={afterPicks(prev.time)} value={item.time} onPick={(v) => set('time', v)} />}
             {isNew && !item.time && <span className="hint">Leave empty to fit it in after the item above.</span>}
           </div>
         </div>

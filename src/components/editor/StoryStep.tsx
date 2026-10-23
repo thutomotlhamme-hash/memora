@@ -19,6 +19,8 @@ import {
   type ProgrammePart,
   type ProgrammeType,
 } from '@/lib/memorial';
+import { afterPicks } from '@/lib/runsheet';
+import { LIKELY_TIMES, QuickPicks } from './QuickPicks';
 import { ReleaseControl } from './ReleaseControl';
 import { RunSheetLink } from './RunSheetLink';
 import { VigilTemplate } from './VigilTemplate';
@@ -49,6 +51,12 @@ export function StoryStep({ draft, update, nav, caseId }: { draft: Draft; update
   };
   const [formError, setFormError] = useState('');
   const editing = Boolean(form.id);
+  // The item before this one in its part of the day: new items follow it, by a tap.
+  const formPart = form.part ?? 'service';
+  const samePart = programme.items.filter((i) => partOf(i) === formPart);
+  const before = editing ? samePart.slice(0, Math.max(0, samePart.findIndex((i) => i.id === form.id))) : samePart;
+  const prevTimed = [...before].reverse().find((i) => i.time) ?? null;
+  const partBegins = partStart(draft.journey, programme.items, formPart)?.time ?? '';
   const obituaryLength = story.obituary.trim().length;
 
   const setStory = (key: 'obituary' | 'familyMessage', value: string) => update((d) => ({ ...d, story: { ...d.story, [key]: value } }));
@@ -251,6 +259,19 @@ export function StoryStep({ draft, update, nav, caseId }: { draft: Draft; update
                 <div className="field">
                   <label htmlFor="itemTime">Time</label>
                   <input className="input" id="itemTime" type="time" value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} />
+                  {prevTimed ? (
+                    <>
+                      <span className="hint">After “{prevTimed.title}” ({prevTimed.time}):</span>
+                      <QuickPicks label={`Minutes after ${prevTimed.title}`} picks={afterPicks(prevTimed.time)} value={form.time} onPick={(time) => setForm({ ...form, time })} />
+                    </>
+                  ) : (
+                    <QuickPicks
+                      label="Start times"
+                      picks={partBegins ? [{ label: `At the start · ${partBegins}`, value: partBegins }, ...LIKELY_TIMES.filter((t) => t.value !== partBegins)] : LIKELY_TIMES}
+                      value={form.time}
+                      onPick={(time) => setForm({ ...form, time })}
+                    />
+                  )}
                   <span className="hint">Optional. Times power the “now / next” view on the day.</span>
                 </div>
                 <div className="field span-2">

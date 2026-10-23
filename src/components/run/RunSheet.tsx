@@ -9,7 +9,7 @@ import type { ProcessionRecord } from '@/lib/procession';
 import { ProcessionControl, type ProcessionHandle } from './ProcessionControl';
 import { partsForStop } from '@/lib/stage';
 import { ConfirmSheet } from '@/components/ConfirmSheet';
-import { FUNERAL_ENDED, dayOfPart, endedDay, endedKey, type RunDay } from '@/lib/live';
+import { AUTO_RUN, FUNERAL_ENDED, dayOfPart, endedDay, endedKey, liveProgrammeState, type RunDay } from '@/lib/live';
 import { durations, fromMinutes, insertItem, moveItem, shiftFrom, shiftTodaysStops, startItem, toMinutes } from '@/lib/runsheet';
 
 // The funeral-day coordinator's console. Every change is shown at once, saved in
@@ -180,6 +180,9 @@ export function RunSheet({ token, initial }: { token: string; initial: RunSnapsh
     return [...next];
   };
   const liveIndex = snap.liveKey ? items.findIndex((i) => i.id === snap.liveKey) : -1;
+  // Auto-run (the default): until someone takes over, the clock moves the programme on and
+  // guests see each item at its planned time. Taking over hands it to a person; they can hand it back.
+  const isAuto = !snap.liveKey || snap.liveKey === AUTO_RUN;
   // The night vigil and the funeral day run on their own: start, move through, finish.
   const todays = snap.journey.filter((st) => st.date === localDateKey());
   const vigilNight = todays.some((st) => st.type === 'vigil') && !todays.some((st) => st.type !== 'vigil');
@@ -188,6 +191,7 @@ export function RunSheet({ token, initial }: { token: string; initial: RunSnapsh
   const inDay = (i: ProgrammeItem) => dayOfPart(partOf(i)) === runDay;
   const firstItem = items.find(inDay) ?? null;
   const dayItems = items.filter(inDay);
+  const autoState = isAuto && now ? liveProgrammeState({ mode: 'formal', items } as Parameters<typeof liveProgrammeState>[0], now, null, runDay === 'vigil' ? ['vigil'] : ['service', 'graveside']) : null;
   const dayPos = liveIndex >= 0 ? dayItems.indexOf(items[liveIndex]) : -1;
   const nextItem = liveIndex >= 0 ? (items.slice(liveIndex + 1).find(inDay) ?? null) : null;
   const dayDone = endedDay(snap.liveKey) === runDay;
@@ -271,7 +275,11 @@ export function RunSheet({ token, initial }: { token: string; initial: RunSnapsh
   const leave = () => {
     if (!leaveTo) return;
     setGate(null);
-    if (departureNext && nextItem && !isDeparture(liveItem)) {
+    if (isAuto) {
+      // Auto-run keeps going by the clock; the departure is recorded and the procession shared.
+      const done = withDone([leftKey]);
+      commit({ done }, { done });
+    } else if (departureNext && nextItem && !isDeparture(liveItem)) {
       // Their own departure item goes live, and the procession starts with it.
       const { items: next } = startItem(items, nextItem.id, new Date(), false);
       const done = withDone([snap.liveKey, leftKey], [nextItem.id]);
@@ -290,6 +298,18 @@ export function RunSheet({ token, initial }: { token: string; initial: RunSnapsh
   const arrive = (item: ProgrammeItem) => {
     procRef.current?.endIfSharing(`Arrived. Guests are back on the programme: ${item.title}.`);
     start(item.id);
+  };
+
+  const autoRun = () => {
+    const done = withDone([snap.liveKey]);
+    commit({ liveKey: AUTO_RUN, done }, { liveKey: AUTO_RUN, done });
+    toast('Auto-run is on. Guests see each item as it comes up at its planned time. No one needs to tap.');
+  };
+  /** Back to running it by hand, from the item the clock is on (its time stays as planned). */
+  const takeOver = () => {
+    const key = autoState?.current?.id ?? null;
+    commit({ liveKey: key }, { liveKey: key });
+    toast(key ? 'You’re running it now. Tap Next as each item starts.' : 'Auto-run is off.');
   };
 
   const endFuneral = () => {
@@ -524,7 +544,46 @@ export function RunSheet({ token, initial }: { token: string; initial: RunSnapsh
             ))}
           </div>
         )}
-        {liveIndex >= 0 ? (
+        {isAuto ? (
+          <>
+            <div className="k">Auto-run · following the planned times</div>
+            <div className="t">{autoState?.current ? autoState.current.title : autoState?.next ? `Starts at ${autoState.next.time}` : 'Nothing more today'}</div>
+            {autoState?.current?.presenter && <div className="p">{autoState.current.presenter}</div>}
+            {autoState?.current && autoState.next && (
+              <div className="run-upnext">
+                <span>Up next</span>
+                {autoState.next.time && <b>{autoState.next.time}</b>}
+                {autoState.next.title}
+              </div>
+            )}
+            <p className="run-note" style={{ marginTop: 10 }}>
+              Guests see each item as “happening now” at its time. Running late? Use “Running late” below and everything still to come moves.
+            </p>
+            <div className="row" style={{ marginTop: 14 }}>
+              {autoState?.current ? (
+                <button className="btn on-night primary" type="button" onClick={takeOver}>
+                  Take over and run it by hand
+                </button>
+              ) : (
+                firstItem && (
+                  <button className="btn on-night primary" type="button" onClick={() => start(firstItem.id)}>
+                    Start now by hand: {firstItem.title}
+                  </button>
+                )
+              )}
+              {leaveTo && !departed && runDay === 'day' && autoState?.current && partOf(autoState.current) === 'service' && (!autoState.next || partOf(autoState.next) !== 'service') && (
+                <button className="btn on-night candle" type="button" onClick={leave}>
+                  Leave for {leaveTo.title} →
+                </button>
+              )}
+              {runDay === 'day' && (
+                <button className="btn on-night candle" type="button" onClick={endFuneral}>
+                  End the funeral
+                </button>
+              )}
+            </div>
+          </>
+        ) : liveIndex >= 0 ? (
           <>
             <div className="k">{runDay === 'vigil' ? 'Night vigil · happening now' : `${partLabel(partOf(items[liveIndex]))} · happening now`}</div>
             <div className="t">{items[liveIndex].title}</div>
@@ -574,6 +633,7 @@ export function RunSheet({ token, initial }: { token: string; initial: RunSnapsh
             </p>
           </div>
         )}
+        {!isAuto && (
         <div className="row" style={{ marginTop: 14 }}>
           {liveIndex < 0 && dayDone && graveNext && leaveTo && !departed && (
             <button className="btn on-night candle" type="button" onClick={leave}>
@@ -610,7 +670,13 @@ export function RunSheet({ token, initial }: { token: string; initial: RunSnapsh
               End the funeral
             </button>
           )}
+          {liveIndex >= 0 && (
+            <button className="btn on-night ghost" type="button" onClick={autoRun}>
+              Back to auto-run
+            </button>
+          )}
         </div>
+        )}
         {disordered && (
           <div className="run-leave" role="status">
             <span className="run-leave-k">Times out of order</span>
@@ -719,7 +785,7 @@ export function RunSheet({ token, initial }: { token: string; initial: RunSnapsh
         <ol className="run-list" ref={listRef}>
           {order.map((item, i) => {
             const realIndex = items.findIndex((x) => x.id === item.id);
-            const state = item.id === snap.liveKey ? 'now' : doneSet.has(item.id) ? 'done' : liveIndex >= 0 && realIndex === liveIndex + 1 ? 'next' : '';
+            const state = item.id === (isAuto ? autoState?.current?.id : snap.liveKey) ? 'now' : doneSet.has(item.id) ? 'done' : liveIndex >= 0 && realIndex === liveIndex + 1 ? 'next' : '';
             const isDragged = drag && items[drag.from]?.id === item.id;
             // A heading wherever the part of the day changes: night vigil, the service, the graveside.
             const partChanged = i === 0 ? partOf(item) !== 'service' || order.some((x) => partOf(x) !== 'service') : partOf(order[i - 1]) !== partOf(item);

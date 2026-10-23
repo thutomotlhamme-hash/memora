@@ -76,6 +76,8 @@ export type RunDay = 'vigil' | 'day';
 export const endedKey = (day: RunDay) => `ended:${day}`;
 /** The coordinator ended the whole funeral: guests are pointed to the refreshments and the after-tears. */
 export const FUNERAL_ENDED = 'ended:funeral';
+/** No one is running the programme by hand: each item shows as happening now at its planned time. */
+export const AUTO_RUN = 'auto';
 export function endedDay(liveKey: string | null | undefined): RunDay | null {
   return liveKey === 'ended:vigil' ? 'vigil' : liveKey === 'ended:day' || liveKey === FUNERAL_ENDED ? 'day' : null;
 }

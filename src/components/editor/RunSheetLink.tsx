@@ -46,6 +46,10 @@ export function RunSheetLink({ caseId, name }: { caseId: string; name: string })
         The programme director gets a private run-sheet on their phone: start items, drag them into a new order, add or edit items and push
         times back when things run late. Guests see the changes on the memorial within seconds. No account needed.
       </p>
+      <p className="small" style={{ marginTop: 0 }}>
+        <strong>Nobody to run it? That’s fine.</strong> The programme runs itself by the clock: guests see each item as “happening now” at its planned
+        time. Whoever has the run-sheet can take over at any moment, and hand it back.
+      </p>
       {!url ? (
         <button className="btn primary" type="button" disabled={busy} onClick={() => void load(false)}>
           {busy ? 'Getting link…' : 'Get the run-sheet link'}

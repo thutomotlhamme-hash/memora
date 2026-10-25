@@ -1159,7 +1159,7 @@ export function Studio(d: StudioData) {
             compact
             reset
             submit="Appoint"
-            fields={[{ name: 'who', label: `Appoint ${role === 'org_owner' ? 'an owner' : role === 'org_admin' ? 'a manager' : 'an arranger'} by cellphone number`, type: 'tel', placeholder: '072 123 4567', hint: 'They create a Memora account first.' }]}
+            fields={[{ name: 'who', label: `Appoint ${role === 'org_owner' ? 'an owner' : role === 'org_admin' ? 'a manager' : 'an arranger'} by email`, type: 'email', placeholder: 'name@example.com', hint: 'They create a Memora account first.' }]}
           />
         )}
       </div>

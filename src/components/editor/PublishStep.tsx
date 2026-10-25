@@ -50,7 +50,7 @@ export function PublishStep({
   if (!owner || !meta) {
     return (
       <div className="panel">
-        {head('One step to go: save it.', 'Your cellphone number and a password keep the memorial safe and let you publish it. You’ll land right back here.')}
+        {head('One step to go: save it.', 'Your email and a password keep the memorial safe and let you publish it. You’ll land right back here.')}
         <div className="card tint save-card">
           <SaveInline step="publish" cta="Save and publish" />
         </div>

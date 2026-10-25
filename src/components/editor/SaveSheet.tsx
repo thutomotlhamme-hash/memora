@@ -68,7 +68,7 @@ export function SaveSheet({ step, onClose }: { step: string; onClose: () => void
           Save your memorial.
         </h2>
         <p className="muted" style={{ margin: '0 0 8px' }}>
-          Your cellphone number and a password. You’ll come straight back here, with everything you’ve done so far.
+          Your email and a password. We email you a code once to check it’s you, then you come straight back here with everything you’ve done so far.
         </p>
         <SaveInline step={step} />
       </div>

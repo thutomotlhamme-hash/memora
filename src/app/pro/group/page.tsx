@@ -36,7 +36,7 @@ export default async function GroupPage({ searchParams }: { searchParams: Promis
         <StatusScreen
           eyebrow="Memora Enterprise"
           title={support ? 'Choose a group to open.' : 'You’re not part of a group yet.'}
-          body={support ? 'Open an Enterprise group from the command centre.' : 'Ask your head office to add your cellphone number to the group on Memora.'}
+          body={support ? 'Open an Enterprise group from the command centre.' : 'Ask your head office to add your email to the group on Memora.'}
           action={
             <Link className="btn" href={support ? '/admin?tab=enterprise' : '/pro/dashboard'}>
               {support ? 'Enterprise in the command centre' : 'Your funeral home'}

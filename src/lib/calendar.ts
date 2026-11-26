@@ -51,7 +51,7 @@ function fold(line: string): string {
   return out.join('\r\n');
 }
 
-const dayName = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString('en-ZA', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+const dayName = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 
 /** The calendar file: one event per timed stop, each with a reminder the evening before. */
 export function funeralIcs(journey: Timed[], name: string, url: string, stamp: Date): string {

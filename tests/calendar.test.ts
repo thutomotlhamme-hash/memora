@@ -34,7 +34,7 @@ test('the calendar file has one event per stop with a reminder, and escapes text
   assert.equal((ics.match(/BEGIN:VEVENT/g) ?? []).length, 3);
   assert.equal((ics.match(/TRIGGER:-PT12H/g) ?? []).length, 3);
   assert.ok(ics.includes('SUMMARY:Burial\\; family only\\, please · Thandi Khumalo'));
-  assert.ok(ics.includes('DESCRIPTION:Night vigil for Thandi Khumalo: Friday\\, 27 November at 18:00') || ics.includes('DESCRIPTION:Night vigil for Thandi Khumalo: Friday 27 November at 18:00'), 'the reminder names the day');
+  assert.ok(ics.includes('DESCRIPTION:Night vigil for Thandi Khumalo: Friday 27 November at 18:00'), 'the reminder names the day');
   assert.match(ics, /UID:thandi-khumalo-c@memora/);
   for (const line of ics.split('\r\n')) assert.ok(new TextEncoder().encode(line).length <= 75, line);
 });

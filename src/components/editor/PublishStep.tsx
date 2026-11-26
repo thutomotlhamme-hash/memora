@@ -12,6 +12,7 @@ import { useToast } from '@/components/Toast';
 import { displayName, fmtDate, slugify, type CaseMeta, type Draft, type Readiness } from '@/lib/memorial';
 import { paymentsOn } from '@/lib/config';
 import { PRICE_LABEL, PRODUCT } from '@/lib/plans';
+import { ReadyMessages } from './ReadyMessages';
 import { RunSheetLink } from './RunSheetLink';
 import { SaveInline } from './SaveSheet';
 import { PanelFoot, type Nav, type StepId } from './shared';
@@ -475,6 +476,7 @@ function Published({ draft, meta, caseId, nav }: { draft: Draft; meta: CaseMeta;
           </span>
         </Link>
       )}
+      {origin && <ReadyMessages draft={draft} url={url} />}
       <RunSheetLink caseId={caseId} name={name} />
       <PanelFoot nav={nav} />
     </div>

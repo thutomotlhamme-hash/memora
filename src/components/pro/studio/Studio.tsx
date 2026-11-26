@@ -46,6 +46,9 @@ export interface StudioFuneral {
   yearDaysLeft: number | null;
   /** The family has asked to hear about the unveiling. */
   unveilingAsked: boolean;
+  /** People guests said are coming (for catering), and messages left on the memorial. */
+  coming: number;
+  messages: number;
 }
 
 export interface StudioData {
@@ -454,6 +457,20 @@ export function Studio(d: StudioData) {
                 <I.IconPin size={14} /> {f.venue}
               </p>
             )}
+            {f.status === 'PUBLISHED' && (f.coming > 0 || f.messages > 0) && (
+              <p className="st-next-guests">
+                {f.coming > 0 && (
+                  <span>
+                    <b>{f.coming}</b> coming
+                  </span>
+                )}
+                {f.messages > 0 && (
+                  <span>
+                    <b>{f.messages}</b> {f.messages === 1 ? 'message' : 'messages'}
+                  </span>
+                )}
+              </p>
+            )}
           </div>
         </div>
         <div className="st-next-actions">
@@ -461,6 +478,11 @@ export function Studio(d: StudioData) {
           {f.status === 'PUBLISHED' && (f.own || edit(f.branchId)) && (
             <Link className="btn sm on-night" href={`/memorials/${f.id}/artifacts`}>
               <I.IconPrint size={16} /> Print programme
+            </Link>
+          )}
+          {f.status === 'PUBLISHED' && (f.own || edit(f.branchId)) && (
+            <Link className="btn sm on-night" href={`/memorials/${f.id}/guests`}>
+              Who’s coming{f.coming ? ` (${f.coming})` : ''}
             </Link>
           )}
           {f.status === 'PUBLISHED' && f.slug && (
@@ -834,6 +856,8 @@ export function Studio(d: StudioData) {
           <p className="st-meta muted">
             {d.branches.length > 1 && f.branchId && <span>{branchName.get(f.branchId)}</span>}
             <span>{f.own ? 'Made by you' : f.family ? `Started by the family · ${f.family}` : `Made by ${f.madeBy}`}</span>
+            {f.coming > 0 && <span>{f.coming} coming</span>}
+            {f.messages > 0 && <span>{f.messages === 1 ? '1 message' : `${f.messages} messages`}</span>}
           </p>
           <ol className="st-steps" aria-label="Progress">
             <li className={step >= 1 ? 'on' : ''}>Prepared</li>
@@ -852,6 +876,11 @@ export function Studio(d: StudioData) {
           {(f.status === 'PUBLISHED' || (f.status === 'ARCHIVED' && f.slug)) && canEdit && (
             <Link className="btn sm" href={`/memorials/${f.id}/artifacts`}>
               {f.stage === 'past' ? 'Keepsakes' : 'Print'}
+            </Link>
+          )}
+          {(f.status === 'PUBLISHED' || (f.status === 'ARCHIVED' && f.slug)) && canEdit && (
+            <Link className="btn sm" href={`/memorials/${f.id}/guests`}>
+              Guests
             </Link>
           )}
           {f.status === 'PUBLISHED' && f.slug && (

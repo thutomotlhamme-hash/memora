@@ -132,6 +132,23 @@ export default async function ProDashboard({ searchParams }: { searchParams: Pro
         )
     : { data: [] as Row[] };
   const asked = new Set(((interest ?? []) as Row[]).map((r) => r.case_id as string));
+  // Guests' replies and messages: the headcount the home caters for.
+  const { data: book } = visible.length
+    ? await admin
+        .from('memora_guestbook')
+        .select('case_id,attending,party_size,message,hidden')
+        .in(
+          'case_id',
+          visible.map((c) => c.id),
+        )
+    : { data: [] as Row[] };
+  const guests = new Map<string, { coming: number; messages: number }>();
+  for (const g of (book ?? []) as Row[]) {
+    const t = guests.get(g.case_id) ?? { coming: 0, messages: 0 };
+    if (g.attending) t.coming += Number(g.party_size) || 1;
+    if (g.message && !g.hidden) t.messages += 1;
+    guests.set(g.case_id, t);
+  }
   const firstStop = new Map<string, Row>();
   for (const s of (stops ?? []) as Row[]) if (!firstStop.has(s.case_id)) firstStop.set(s.case_id, s);
   const fromLink = new Map(families.filter((f) => f.caseId).map((f) => [f.caseId!, f.label]));
@@ -159,6 +176,8 @@ export default async function ProDashboard({ searchParams }: { searchParams: Pro
         stage: stageOf(c.status, c.funeralDate),
         yearDaysLeft: c.status === 'PUBLISHED' ? (publicYear(c.publishedAt ?? null, c.archiveAt ?? null)?.daysLeft ?? null) : null,
         unveilingAsked: asked.has(c.id),
+        coming: guests.get(c.id)?.coming ?? 0,
+        messages: guests.get(c.id)?.messages ?? 0,
       };
     })
     .sort((a, b) => (a.stage === 'past' && b.stage === 'past' ? (b.funeralDate ?? '').localeCompare(a.funeralDate ?? '') : (a.funeralDate ?? '9999').localeCompare(b.funeralDate ?? '9999')));

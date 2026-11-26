@@ -1594,6 +1594,8 @@ body:has(.st) { background: var(--paper); }
 .st-next-person { display: flex; gap: 20px; align-items: center; }
 .st-next-label { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--on-night-muted); font-weight: 600; }
 .st-next-venue { display: flex; align-items: center; gap: 6px; margin-top: 4px !important; }
+.st-next-guests { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 8px !important; }
+.st-next-guests b { color: var(--candle); font-weight: 600; font-variant-numeric: tabular-nums; }
 .st-arch { flex: none; display: grid; place-items: center; width: 76px; height: 96px; border-radius: var(--arch); background: linear-gradient(160deg, color-mix(in srgb, var(--home) 70%, #fff), var(--bloom)); color: #fff; font-family: var(--display); font-size: 26px; box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.08); }
 .st-arch.sm { width: 40px; height: 52px; font-size: 0; box-shadow: none; }
 .st-next-actions { margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px; }

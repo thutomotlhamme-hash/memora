@@ -2369,3 +2369,34 @@ button.text-link::after { content: ''; position: absolute; inset: -11px -4px; }
 }
 .cal-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: -8px 0 28px; font-size: 14.5px; color: var(--muted); }
 .ready-msg { min-height: 220px; font-size: 15.5px; line-height: 1.55; }
+
+/* ---------------------------------------------------------------- Pro one-page sheet (A4) */
+.pitch { background: var(--paper-2); min-height: 100dvh; padding: 24px var(--gutter, 16px) 48px; }
+.pitch-tools { max-width: 210mm; margin: 0 auto 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.pitch-page { max-width: 210mm; margin: 0 auto; background: #fff; color: var(--ink); padding: clamp(20px, 5vw, 14mm); border-radius: var(--r); display: grid; gap: 22px; font-size: 13.5px; line-height: 1.5; }
+.pitch-page h2 { font-family: var(--serif); font-weight: 400; font-size: 18px; margin: 0 0 8px; color: var(--ink); }
+.pitch-title { font-family: var(--display); font-weight: 400; font-size: clamp(28px, 6vw, 38px); line-height: 1.08; margin: 8px 0 10px; letter-spacing: -0.01em; }
+.pitch-title em { color: var(--clay); }
+.pitch-lede { font-size: 15.5px; color: var(--ink-2); margin: 0; max-width: 60ch; }
+.pitch-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 22px; }
+.pitch-cols ul, .pitch-steps ol { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+.pitch-steps ol { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px 22px; }
+.pitch-price { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+@media (min-width: 560px) { .pitch-price { grid-template-columns: 1fr 1fr; } }
+.pitch-price > div { background: var(--paper-2); border-radius: var(--r-sm, 12px); padding: 14px 16px; }
+.pitch-price p { margin: 0; }
+.pitch-amount { font-family: var(--serif); font-size: 26px; color: var(--clay); margin: 0 0 4px !important; }
+.pitch-amount span { font-family: inherit; font-size: 13px; color: var(--muted); }
+.pitch-fine { grid-column: 1 / -1; margin: -4px 0 0 !important; }
+.pitch-foot { display: flex; justify-content: space-between; align-items: center; gap: 20px; border-top: 1px solid var(--line); padding-top: 18px; }
+.pitch-foot p { margin: 4px 0 0; }
+.pitch-qr { display: grid; justify-items: center; gap: 4px; text-align: center; flex: none; }
+.pitch-qr .qr img { width: 104px; height: 104px; }
+@media print {
+  @page { size: A4; margin: 0; }
+  .pitch { background: #fff; padding: 0; min-height: 0; }
+  html, body { background: #fff !important; }
+  .pitch-page { max-width: none; border-radius: 0; padding: 12mm 14mm; gap: 14px; }
+  .pitch-price { grid-template-columns: 1fr 1fr; }
+  .pitch-price > div { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

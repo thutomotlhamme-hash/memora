@@ -31,6 +31,9 @@ export default function ProPage() {
               <Link className="link chev" href="/m/preview?demo=1">
                 See a memorial
               </Link>
+              <Link className="link chev" href="/pro/sheet">
+                One-page summary to print
+              </Link>
             </div>
           </div>
         </section>

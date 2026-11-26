@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { BrandMark } from '@/components/Brand';
 import { useToast } from '@/components/Toast';
 import { drawQrCard, prepareBrand } from '@/lib/artifacts';
+import { logoColour } from '@/lib/brand-colour';
 import { emptyDraft } from '@/lib/memorial';
 
 // A funeral home's look: its logo and one colour. Everything on the right is
@@ -36,9 +37,10 @@ function contrastOnWhite(hex: string): number {
 
 /**
  * Any logo in, a print-ready PNG out: up to 1600 px wide, transparent edges
- * trimmed, transparency kept. SVGs are drawn crisp at that size.
+ * trimmed, transparency kept. SVGs are drawn crisp at that size. Also reads
+ * the logo's own colour, for the home's brand colour.
  */
-async function optimiseLogo(file: File): Promise<Blob> {
+async function optimiseLogo(file: File): Promise<{ blob: Blob; colour: string | null }> {
   const url = URL.createObjectURL(file);
   try {
     const img = new Image();
@@ -60,6 +62,7 @@ async function optimiseLogo(file: File): Promise<Blob> {
     ctx.drawImage(img, 0, 0, w, h);
     // Trim fully transparent edges so the logo sits centred everywhere.
     const data = ctx.getImageData(0, 0, w, h).data;
+    const colour = logoColour(data);
     let top = h,
       left = w,
       right = -1,
@@ -85,9 +88,9 @@ async function optimiseLogo(file: File): Promise<Blob> {
       out.getContext('2d')!.drawImage(c, x0, y0, cw, chh, 0, 0, cw, chh);
     }
     const png = await new Promise<Blob | null>((ok) => out.toBlob(ok, 'image/png'));
-    if (png && png.size <= 4.5 * 1024 * 1024) return png;
+    if (png && png.size <= 4.5 * 1024 * 1024) return { blob: png, colour };
     const webp = await new Promise<Blob | null>((ok) => out.toBlob(ok, 'image/webp', 0.92));
-    if (webp) return webp;
+    if (webp) return { blob: webp, colour };
     throw new Error('Could not prepare the logo.');
   } finally {
     URL.revokeObjectURL(url);
@@ -105,6 +108,8 @@ export function BrandingEditor({ orgId, name, logoUrl, colour, sample }: { orgId
   const [hex, setHex] = useState(saved);
   const [busy, setBusy] = useState<'' | 'logo' | 'save'>('');
   const [drag, setDrag] = useState(false);
+  // The colour read from the logo, offered as the first swatch.
+  const [fromLogo, setFromLogo] = useState<string | null>(null);
   const [view, setView] = useState<View>('programme');
   const [qr, setQr] = useState('');
   const valid = HEX.test(hex);
@@ -139,7 +144,7 @@ export function BrandingEditor({ orgId, name, logoUrl, colour, sample }: { orgId
     if (!/^image\/(png|jpeg|webp|svg\+xml)$/.test(f.type)) return toast('Use a PNG, JPG, WebP or SVG logo.', 'error');
     setBusy('logo');
     try {
-      const blob = await optimiseLogo(f);
+      const { blob, colour } = await optimiseLogo(f);
       const body = new FormData();
       body.set('orgId', orgId);
       body.set('file', new File([blob], blob.type === 'image/webp' ? 'logo.webp' : 'logo.png', { type: blob.type }));
@@ -147,15 +152,22 @@ export function BrandingEditor({ orgId, name, logoUrl, colour, sample }: { orgId
       const out = res ? await res.json().catch(() => ({})) : {};
       if (!res?.ok) throw new Error(out?.error || 'Could not upload the logo.');
       setLogo(out.url);
-      toast('Logo saved. It’s on your memorials and printed programmes now.');
-      router.refresh();
+      setFromLogo(colour);
+      // A home that hasn't chosen a colour yet gets its logo's colour straight away.
+      if (colour && saved === SWATCHES[0][0] && !dirty) {
+        setHex(colour);
+        await save({ logoUrl: out.url, brandColour: colour }, 'Logo saved, and your colour now matches it. Change it below if you like.');
+      } else {
+        toast(colour && colour !== saved ? 'Logo saved. Your logo’s colour is the first swatch below, one tap away.' : 'Logo saved. It’s on your memorials and printed programmes now.');
+        router.refresh();
+      }
     } catch (err) {
       toast(err instanceof Error ? err.message : 'Could not upload the logo.', 'error');
     }
     setBusy('');
   };
 
-  const save = async (next: { logoUrl?: string; brandColour?: string }) => {
+  const save = async (next: { logoUrl?: string; brandColour?: string }, done?: string) => {
     setBusy('save');
     const res = await fetch('/api/pro/actions', {
       method: 'POST',
@@ -164,7 +176,7 @@ export function BrandingEditor({ orgId, name, logoUrl, colour, sample }: { orgId
     }).catch(() => null);
     const out = res ? await res.json().catch(() => ({})) : {};
     setBusy('');
-    toast(out?.message || out?.error || (res?.ok ? 'Saved.' : 'That didn’t work.'), res?.ok ? 'info' : 'error');
+    toast((res?.ok && done) || out?.message || out?.error || (res?.ok ? 'Saved.' : 'That didn’t work.'), res?.ok ? 'info' : 'error');
     if (res?.ok) {
       if (next.brandColour) setSaved(next.brandColour.toUpperCase());
       router.refresh();
@@ -256,7 +268,7 @@ export function BrandingEditor({ orgId, name, logoUrl, colour, sample }: { orgId
             <small>For your name and accents</small>
           </div>
           <div className="bx-swatches" role="radiogroup" aria-label="Brand colour">
-            {SWATCHES.map(([c, label]) => (
+            {(fromLogo && !SWATCHES.some(([c]) => c === fromLogo) ? [[fromLogo, 'From your logo'] as [string, string], ...SWATCHES] : SWATCHES).map(([c, label]) => (
               <button key={c} type="button" role="radio" aria-checked={hex.toUpperCase() === c} className="bx-swatch" onClick={() => setHex(c)}>
                 <span style={{ background: c }} />
                 <small>{label}</small>

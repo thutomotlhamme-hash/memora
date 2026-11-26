@@ -239,40 +239,72 @@ export async function acceptInvite(
   }
 
   // A funeral home setting itself up: its details, then this person as owner.
-  const name = text(details.name) || invite.label;
-  if (name.length < 2) return { ok: false, error: 'Enter your funeral home’s name.', status: 400 };
-  if (details.agreed !== true) return { ok: false, error: 'Please confirm you may sign up for the funeral home and agree to the Memora Pro terms.', status: 400 };
-  const email = text(details.contactEmail, 200);
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, error: 'Check the office email address.', status: 400 };
+  const checked = checkHomeDetails(details, invite.label);
+  if (!checked.ok) return checked;
   if (!(await claim({}))) return { ok: false, error: 'This link has just been used. Ask Memora for a new one.', status: 409 };
-  const area = text(details.area, 200);
-  const made = await createOrg(admin, user.id, {
-    name,
-    plan: invite.plan ?? 'pro',
-    contactName: details.contactName,
-    contactPhone: text(details.contactPhone, 40) || (isPhoneLogin(user.email) ? accountLabel(user.email) : ''),
-    contactEmail: details.contactEmail,
-    branches: details.branches,
-    notes: area ? `Area: ${area}` : '',
-    area,
-    branchName: details.branchName,
-  });
+  const made = await setUpHome(admin, user, { ...details, name: text(details.name) || invite.label }, invite.plan ?? 'pro', 'link');
   if (!made.ok) {
     await admin.from('memora_invites').update({ used_at: null, used_by: null }).eq('id', invite.id);
     return made;
   }
   await admin.from('memora_invites').update({ org_id: made.id }).eq('id', invite.id);
+  return { ok: true, redirect: made.redirect };
+}
+
+/** The details a home gives when it sets itself up, checked before anything is made. */
+export function checkHomeDetails(details: Record<string, unknown>, fallbackName = ''): { ok: true } | { ok: false; error: string; status: number } {
+  const name = text(details.name) || fallbackName;
+  if (name.length < 2) return { ok: false, error: 'Enter your funeral home’s name.', status: 400 };
+  if (details.agreed !== true) return { ok: false, error: 'Please confirm you may sign up for the funeral home and agree to the Memora Pro terms.', status: 400 };
+  const email = text(details.contactEmail, 200);
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, error: 'Check the office email address.', status: 400 };
+  return { ok: true };
+}
+
+/**
+ * Makes the funeral home, with this person as its owner, records the terms
+ * they agreed to and tells Memora. From an onboarding link, or by the home
+ * itself from the Pro page ("Start free").
+ */
+export async function setUpHome(
+  admin: SupabaseClient,
+  user: { id: string; email: string },
+  details: Record<string, unknown>,
+  plan: ProPlan,
+  how: 'link' | 'self',
+): Promise<{ ok: true; id: string; redirect: string } | { ok: false; error: string; status: number }> {
+  const name = text(details.name);
+  const area = text(details.area, 200);
+  const made = await createOrg(admin, user.id, {
+    name,
+    plan,
+    contactName: details.contactName,
+    contactPhone: text(details.contactPhone, 40) || (isPhoneLogin(user.email) ? accountLabel(user.email) : ''),
+    contactEmail: details.contactEmail,
+    branches: details.branches,
+    notes: [area ? `Area: ${area}` : '', how === 'self' ? 'Signed up from the Pro page.' : ''].filter(Boolean).join('\n'),
+    area,
+    branchName: details.branchName,
+  });
+  if (!made.ok) return made;
   // Who agreed to the Pro terms, for which home, and which version.
   await admin
     .from('memora_activity_log')
-    .insert({ actor_user_id: user.id, action: 'ADMIN_PRO_TERMS_ACCEPTED', metadata: { home: name, terms: text(details.termsVersion, 20) || 'unknown' }, org_id: made.id });
+    .insert({ actor_user_id: user.id, action: 'ADMIN_PRO_TERMS_ACCEPTED', metadata: { home: made.name, terms: text(details.termsVersion, 20) || 'unknown', ...(how === 'self' ? { self: true } : {}) }, org_id: made.id });
   const { data: owners } = await admin.from('memora_groups').select('id').eq('org_id', made.id).eq('name', 'Owners').maybeSingle();
   if (owners) await admin.from('memora_group_members').insert({ group_id: owners.id, user_id: user.id, added_by: user.id });
   await notify(
     admin,
     await platformAudience(admin, 'orgs.manage'),
-    { kind: 'home_joined', tone: 'action', title: `${name} set itself up on Memora Pro`, body: 'It’s in trial. Check its details, then make it active when billing should start.', href: `/admin?tab=homes#${made.id}`, key: `home_joined:${made.id}` },
+    {
+      kind: 'home_joined',
+      tone: 'action',
+      title: how === 'self' ? `${made.name} signed up from the Pro page` : `${made.name} set itself up on Memora Pro`,
+      body: how === 'self' ? 'It has its 3 free funerals. Give them a call to welcome them.' : 'It’s in trial with its free funerals. Check its details; it can choose a plan itself.',
+      href: `/admin?tab=homes#${made.id}`,
+      key: `home_joined:${made.id}`,
+    },
     user.id,
   );
-  return { ok: true, redirect: `/pro/dashboard?home=${made.id}&welcome=1` };
+  return { ok: true, id: made.id, redirect: `/pro/dashboard?home=${made.id}&welcome=1` };
 }

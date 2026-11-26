@@ -52,8 +52,16 @@ export function StartFamilyMemorial({ token, label = 'Start the memorial', busyL
   );
 }
 
-/** A funeral home setting itself up from Memora's onboarding link. */
-export function SetUpHome({ token, name, phone }: { token: string; name: string; phone: string }) {
+/** Without a link: a home signing itself up from the Pro page. */
+async function startHome(details: Record<string, string | boolean>): Promise<string> {
+  const res = await fetch('/api/pro/start', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(details) }).catch(() => null);
+  const body = res ? await res.json().catch(() => ({})) : {};
+  if (!res?.ok || !body.redirect) throw new Error(body?.error || 'Couldn’t reach Memora. Check the connection and try again.');
+  return body.redirect as string;
+}
+
+/** A funeral home setting itself up, from Memora's onboarding link (token) or from the Pro page (no token). */
+export function SetUpHome({ token, name, phone }: { token?: string; name: string; phone: string }) {
   const router = useRouter();
   const uid = useId();
   const [v, setV] = useState({ name, contactName: '', contactPhone: phone, contactEmail: '', area: '', branchName: '' });
@@ -84,7 +92,8 @@ export function SetUpHome({ token, name, phone }: { token: string; name: string;
         setBusy(true);
         setError('');
         try {
-          router.push(await join(token, { ...v, agreed: true, termsVersion: TERMS_VERSION }));
+          const details = { ...v, agreed: true, termsVersion: TERMS_VERSION };
+          router.push(token ? await join(token, details) : await startHome(details));
         } catch (err) {
           setError(err instanceof Error ? err.message : 'Something went wrong.');
           setBusy(false);

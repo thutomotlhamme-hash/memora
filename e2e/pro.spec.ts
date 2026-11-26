@@ -15,9 +15,9 @@ test.describe('Memora Pro and the command centre', () => {
     await expect(plans.nth(2)).toContainText('30 funerals included each month');
     await expect(plans.nth(2)).toContainText('R249 per additional funeral');
     await expect(plans.nth(2)).toContainText('Up to three branches');
+    await expect(page.locator('.pro-plan.featured').getByRole('link')).toHaveText('Start free: 3 funerals on us');
     await page.locator('.pro-plan.featured').getByRole('link').click();
-    await expect(page).toHaveURL(/\/contact\?topic=pro/);
-    await expect(page.locator('#c-topic')).toHaveValue('pro');
+    await expect(page).toHaveURL(/\/pro\/start$/);
   });
 
   test('the funeral-home dashboard never shows to someone signed out', async ({ page }) => {
@@ -44,6 +44,20 @@ test.describe('Memora Pro and the command centre', () => {
 });
 
 test.describe('Memora Pro: the offer', () => {
+  test('a funeral home can start free by itself, without a link', async ({ page, request, baseURL }) => {
+    await page.goto('/pro');
+    await page.getByRole('link', { name: 'Start free', exact: true }).click();
+    await expect(page).toHaveURL(/\/pro\/start$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Your first 3 funerals are free.');
+    await expect(page.getByText('Step 1 of 2')).toBeVisible();
+    // Setting up a home needs an account, and other sites can't do it for you.
+    const headers = { origin: baseURL! };
+    expect([401, 503]).toContain((await request.post('/api/pro/start', { data: { name: 'Sizwe Funerals', agreed: true }, headers })).status());
+    expect((await request.post('/api/pro/start', { data: { name: 'Sizwe Funerals', agreed: true }, headers: { origin: 'https://evil.example' } })).status()).toBe(403);
+    // Switching to a paid plan is only for a signed-in owner.
+    expect([401, 503]).toContain((await request.post('/api/pro/actions', { data: { action: 'org.goPaid', id: '11111111-1111-1111-1111-111111111111', plan: 'pro', agreed: true }, headers })).status());
+  });
+
   test('prices are clear: VAT, the onboarding fee, and Enterprise is quoted', async ({ page }) => {
     await page.goto('/pro');
     await expect(page.getByText(/Prices exclude VAT/)).toBeVisible();
@@ -54,9 +68,9 @@ test.describe('Memora Pro: the offer', () => {
     await expect(enterprise).toContainText('Volume rates from R219');
     await expect(enterprise.getByRole('link')).toHaveText('Talk to Memora');
     await expect(page.getByText(/Memora Complete/)).toBeVisible();
-    for (const plan of await page.locator('.pro-plan').all()) {
-      await expect(plan.getByRole('link')).toHaveAttribute('href', /\/contact\?topic=pro/);
-    }
+    // Homes start free by themselves; Enterprise is a conversation.
+    for (const plan of await page.locator('.pro-plan:not(.enterprise)').all()) await expect(plan.getByRole('link')).toHaveAttribute('href', '/pro/start');
+    await expect(enterprise.getByRole('link')).toHaveAttribute('href', /\/contact\?topic=pro/);
   });
 
   test('asking for a demo arrives at the contact form ready to send', async ({ page }) => {

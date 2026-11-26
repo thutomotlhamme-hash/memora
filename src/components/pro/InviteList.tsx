@@ -2,6 +2,7 @@ import { AdminAction, CopyButton } from '@/components/admin/AdminAction';
 import { fmtDate } from '@/lib/memorial';
 import { PRO_PLANS } from '@/lib/plans';
 import type { Invite } from '@/lib/server/invites';
+import { ShowQr } from './ShowQr';
 
 const STATE: Record<Invite['state'], string> = { open: 'Waiting', used: 'Used', expired: 'Expired', revoked: 'Switched off' };
 const day = (iso: string | null) => (iso ? fmtDate(iso.slice(0, 10)) : '');
@@ -37,6 +38,7 @@ export function InviteList({ invites, endpoint, from, empty, branches }: { invit
                   WhatsApp
                 </a>
                 <CopyButton text={i.url} label="Copy link" />
+                <ShowQr url={i.url} label={i.kind === 'org' ? `Set up ${i.label || 'your funeral home'} on Memora Pro` : `Start the memorial${i.label ? ` for the ${i.label.replace(/^the\s+/i, '')}` : ''}`} />
                 <AdminAction endpoint={endpoint} action="invite.revoke" id={i.id} label="Switch off" variant="ghost" confirm="Switch this link off? It stops working straight away." />
               </>
             )}

@@ -106,7 +106,7 @@ export default function ProSheet() {
 
         <footer className="pitch-foot">
           <div>
-            <h2>See one, then try it on your next funeral.</h2>
+            <h2>Start free, on your next funeral.</h2>
             <p>
               WhatsApp <strong>{phone(contact.whatsapp)}</strong>
               {contact.email ? (
@@ -116,7 +116,9 @@ export default function ProSheet() {
                 </>
               ) : null}
             </p>
-            <p className="small muted">{siteUrl().replace(/^https?:\/\//, '')}/pro</p>
+            <p className="small">
+              Sign up in two minutes: <strong>{siteUrl().replace(/^https?:\/\//, '')}/pro/start</strong>
+            </p>
           </div>
           <div className="pitch-qr">
             <QrImage url={demo} label="QR code to an example memorial" />

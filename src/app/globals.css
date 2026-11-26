@@ -2416,3 +2416,7 @@ button.text-link::after { content: ''; position: absolute; inset: -11px -4px; }
 .cp-option input { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--home, var(--clay)); flex: none; }
 .cp-option span { display: grid; gap: 3px; }
 .cp-option small { font-size: 13px; line-height: 1.4; }
+.qr-sheet { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 16px; background: rgba(30, 26, 36, 0.55); }
+.qr-sheet-card { width: min(380px, 100%); background: var(--card); border-radius: var(--r-lg); padding: 24px; display: grid; gap: 12px; text-align: center; }
+.qr-sheet-card h2, .qr-sheet-card p { margin: 0; }
+.qr-sheet-code .qr img { width: min(280px, 70vw); height: auto; margin: 4px auto; display: block; }

@@ -25,7 +25,10 @@ export default function ProPage() {
               your arrangers. One dashboard for every funeral.
             </p>
             <div className="row" style={{ justifyContent: 'center', gap: 14 }}>
-              <Link className="btn primary lg" href="/contact?topic=pro&message=We%27d%20like%20a%20demo%20of%20Memora%20Pro%20for%20our%20funeral%20home.">
+              <Link className="btn primary lg" href="/pro/start">
+                Start free
+              </Link>
+              <Link className="btn lg" href="/contact?topic=pro&message=We%27d%20like%20a%20demo%20of%20Memora%20Pro%20for%20our%20funeral%20home.">
                 Book a demo
               </Link>
               <Link className="link chev" href="/m/preview?demo=1">
@@ -126,8 +129,8 @@ export default function ProPage() {
                         ? `${p.agreementMonths}-month agreement · once-off onboarding ${formatMoney(p.onboardingMinor)}`
                         : 'Month to month. No setup fee.'}
                   </p>
-                  <Link className={`btn ${id === 'pro' ? 'primary' : ''} block`} href={ask}>
-                    {p.quoted ? 'Talk to Memora' : 'Get started'}
+                  <Link className={`btn ${id === 'pro' ? 'primary' : ''} block`} href={p.quoted ? ask : '/pro/start'}>
+                    {p.quoted ? 'Talk to Memora' : `Start free: ${FREE_FUNERALS} funerals on us`}
                   </Link>
                 </article>
               );

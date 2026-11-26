@@ -2388,6 +2388,8 @@ button.text-link::after { content: ''; position: absolute; inset: -11px -4px; }
 .pitch-amount { font-family: var(--serif); font-size: 26px; color: var(--clay); margin: 0 0 4px !important; }
 .pitch-amount span { font-family: inherit; font-size: 13px; color: var(--muted); }
 .pitch-fine { grid-column: 1 / -1; margin: -4px 0 0 !important; }
+.pitch-free { grid-column: 1 / -1; font-size: 14.5px; color: var(--ink); }
+.pitch-free strong { color: var(--clay); }
 .pitch-foot { display: flex; justify-content: space-between; align-items: center; gap: 20px; border-top: 1px solid var(--line); padding-top: 18px; }
 .pitch-foot p { margin: 4px 0 0; }
 .pitch-qr { display: grid; justify-items: center; gap: 4px; text-align: center; flex: none; }

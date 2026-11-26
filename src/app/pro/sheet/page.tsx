@@ -1,7 +1,7 @@
 import { PrintButton } from '@/components/PrintButton';
 import { QrImage } from '@/components/Share';
 import { contact, siteUrl } from '@/lib/config';
-import { PRO_PLANS, formatMoney } from '@/lib/plans';
+import { FREE_FUNERALS, PRO_PLANS, SUGGESTED_RETAIL_MINOR, formatMoney } from '@/lib/plans';
 
 export const metadata = { title: 'Memora for funeral homes · one-page sheet', robots: { index: false } };
 
@@ -37,7 +37,8 @@ export default function ProSheet() {
                 <strong>Your brand on every funeral:</strong> the memorial page, the printed programme and the QR card.
               </li>
               <li>
-                <strong>A profit line:</strong> include it in your packages and price it as the premium it is.
+                <strong>A profit line:</strong> include it in your packages at {formatMoney(SUGGESTED_RETAIL_MINOR)}, what families pay us directly, and keep
+                the difference.
               </li>
               <li>
                 <strong>Calmer days:</strong> “Where is it? What time?” answered for every guest. Your arranger moves the programme on from a phone.
@@ -83,7 +84,10 @@ export default function ProSheet() {
             <p className="pitch-amount">
               {formatMoney(payg.overageMinor)} <span>per funeral</span>
             </p>
-            <p className="small">No monthly fee and no setup fee. You pay only when a memorial is published.</p>
+            <p className="small">
+              No monthly fee and no setup fee. You pay only when a memorial is published. Charge families {formatMoney(SUGGESTED_RETAIL_MINOR)} and keep{' '}
+              {formatMoney(SUGGESTED_RETAIL_MINOR - payg.overageMinor)} a funeral.
+            </p>
           </div>
           <div>
             <h2>{pro.name}</h2>
@@ -94,7 +98,10 @@ export default function ProSheet() {
               {pro.includedMemorials} funerals included, then {formatMoney(pro.overageMinor)} each. For homes doing more each month; bigger plans on request.
             </p>
           </div>
-          <p className="tiny muted pitch-fine">Prices exclude VAT.</p>
+          <p className="pitch-free">
+            <strong>Your first {FREE_FUNERALS} funerals are free.</strong> Try it on real funerals before you pay anything.
+          </p>
+          <p className="tiny muted pitch-fine">Prices exclude VAT. Month to month: stop any time with a month’s notice.</p>
         </section>
 
         <footer className="pitch-foot">

@@ -3,7 +3,7 @@ import 'server-only';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { accountLabel, loginAddress } from '../account-id';
 import { slugify } from '../memorial';
-import { PRO_PLANS, billableUsage, formatMoney, isProPlan, periodOf, proInvoice, vatRateNow, type ProPlan } from '../plans';
+import { PRO_PLANS, billableUsage, formatMoney, freeLeft, isProPlan, periodOf, proInvoice, vatRateNow, type ProPlan } from '../plans';
 import { ALL_ROLES, ROLES, can, canGrantRole, canIn, isRole, type Permission, type Principal, type Role } from '../rbac';
 import { createInvite, revokeInvite } from './invites';
 import { refreshPublicPages } from './public-cache';
@@ -52,9 +52,11 @@ export interface Org {
   createdAt: string;
   memorials: number;
   publishedThisMonth: number;
+  /** Free funerals the home still had at the start of this month (its first ones are on us). */
+  freeLeft: number;
 }
 
-const toOrg = (r: Row): Omit<Org, 'memorials' | 'publishedThisMonth'> => ({
+const toOrg = (r: Row): Omit<Org, 'memorials' | 'publishedThisMonth' | 'freeLeft'> => ({
   id: r.id,
   name: r.name,
   slug: r.slug,
@@ -89,6 +91,12 @@ export async function usageFor(admin: SupabaseClient, period: string, orgId?: st
   return billableUsage(((data ?? []) as Row[]).map((r) => ({ caseId: r.case_id, orgId: r.org_id, status: 'PUBLISHED', publishedAt: r.published_at })), period);
 }
 
+/** Memorials each home published before a month: how many of its free funerals are used up. */
+export async function usageBefore(admin: SupabaseClient, period: string): Promise<Map<string, number>> {
+  const { data } = await admin.from('memora_org_usage').select('org_id').lt('period', period).not('org_id', 'is', null);
+  return countBy((data ?? []) as Row[], 'org_id');
+}
+
 /** Credits and extra charges for a month, per funeral home. */
 export async function adjustmentsFor(admin: SupabaseClient, period: string): Promise<Map<string, number>> {
   const { data } = await admin.from('memora_billing_adjustments').select('org_id,amount_minor').eq('period', period).not('org_id', 'is', null);
@@ -106,10 +114,20 @@ export function countBy(rows: Row[], key: string): Map<string, number> {
 export async function loadOrgs(admin: SupabaseClient, onlyIds?: string[]): Promise<Org[]> {
   let q = admin.from('memora_orgs').select('*').order('name');
   if (onlyIds) q = q.in('id', onlyIds.length ? onlyIds : ['00000000-0000-0000-0000-000000000000']);
-  const [{ data: orgs }, { data: cases }, usage] = await Promise.all([q, admin.from('memora_cases').select('org_id').not('org_id', 'is', null), usageFor(admin, periodOf())]);
+  const [{ data: orgs }, { data: cases }, usage, before] = await Promise.all([
+    q,
+    admin.from('memora_cases').select('org_id').not('org_id', 'is', null),
+    usageFor(admin, periodOf()),
+    usageBefore(admin, periodOf()),
+  ]);
   const totals = new Map<string, number>();
   for (const c of (cases ?? []) as Row[]) totals.set(c.org_id, (totals.get(c.org_id) ?? 0) + 1);
-  return ((orgs ?? []) as Row[]).map((r) => ({ ...toOrg(r), memorials: totals.get(r.id) ?? 0, publishedThisMonth: usage.get(r.id) ?? 0 }));
+  return ((orgs ?? []) as Row[]).map((r) => ({
+    ...toOrg(r),
+    memorials: totals.get(r.id) ?? 0,
+    publishedThisMonth: usage.get(r.id) ?? 0,
+    freeLeft: r.account_id ? 0 : freeLeft(before.get(r.id) ?? 0),
+  }));
 }
 
 export interface Group {
@@ -473,7 +491,7 @@ export async function performProAction(admin: SupabaseClient, actor: Principal, 
       const period = typeof input.period === 'string' && /^\d{4}-\d{2}$/.test(input.period) ? input.period : periodOf();
       // Homes in an Enterprise group are billed once, through the group's contract.
       const { data: orgs } = await admin.from('memora_orgs').select('*').neq('status', 'disabled').is('account_id', null);
-      const [usage, adjustments] = await Promise.all([usageFor(admin, period), adjustmentsFor(admin, period)]);
+      const [usage, adjustments, before] = await Promise.all([usageFor(admin, period), adjustmentsFor(admin, period), usageBefore(admin, period)]);
       const { data: existing } = await admin.from('memora_org_invoices').select('org_id,period,status');
       // Onboarding goes on a home's first invoice; re-making this month's draft keeps it there.
       const had = new Set(((existing ?? []) as Row[]).filter((r) => r.period < period).map((r) => r.org_id));
@@ -483,7 +501,8 @@ export async function performProAction(admin: SupabaseClient, actor: Principal, 
         if (r.status === 'trial' || locked.has(r.id)) continue;
         const o = toOrg(r);
         const count = usage.get(o.id) ?? 0;
-        const inv = proInvoice(o, count, !had.has(o.id), adjustments.get(o.id) ?? 0, vatRateNow());
+        // A home's first funerals are free, also ones published while it was in trial.
+        const inv = proInvoice(o, count, !had.has(o.id), adjustments.get(o.id) ?? 0, vatRateNow(), freeLeft(before.get(o.id) ?? 0));
         await admin.from('memora_org_invoices').upsert(
           {
             org_id: o.id,

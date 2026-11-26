@@ -148,9 +148,9 @@ Live or Closed; upcoming funerals sort to the top.
 
 **Billing:** Command centre → Billing → Raise invoices creates one draft per
 active home for the month: the monthly fee, each memorial published that
-month, and the onboarding fee on the first invoice. Mark them sent and paid as
-money comes in. Homes in trial aren't billed. Per-memorial prices can't go
-below R999.
+month (less any of the home's first 3 free funerals), and an onboarding fee on
+the first invoice only if the home's contract has one. Mark them sent and paid
+as money comes in. Homes in trial aren't billed.
 
 Every change (homes, plans, groups, people, invoices, take-downs) is written
 to the Audit log tab.

@@ -76,7 +76,7 @@ export async function HomesPanel({ admin, p }: { admin: SupabaseClient; p: Princ
       ) : (
         <div className="cc-orgs">
           {orgs.map((o) => {
-            const inv = proInvoice(o, o.publishedThisMonth, false);
+            const inv = proInvoice(o, o.publishedThisMonth, false, 0, undefined, o.freeLeft);
             return (
               <article key={o.id} id={o.id} className={`card cc-org status-${o.status}`}>
                 <header className="cc-org-head">
@@ -203,7 +203,7 @@ export async function BillingPanel({ admin }: { admin: SupabaseClient }) {
   const name = new Map(orgs.map((o) => [o.id, o.name]));
   const period = periodOf();
   const active = orgs.filter((o) => o.status === 'active');
-  const projected = active.reduce((sum, o) => sum + proInvoice(o, o.publishedThisMonth, false).total, 0);
+  const projected = active.reduce((sum, o) => sum + proInvoice(o, o.publishedThisMonth, false, 0, undefined, o.freeLeft).total, 0);
   const outstanding = invoices.filter((i) => i.status === 'SENT').reduce((s, i) => s + i.amountMinor, 0);
   const paidMonth = invoices.filter((i) => i.status === 'PAID' && i.period === period).reduce((s, i) => s + i.amountMinor, 0);
   return (

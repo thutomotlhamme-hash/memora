@@ -7,13 +7,13 @@ test.describe('Memora Pro and the command centre', () => {
     const plans = page.locator('.pro-plan');
     await expect(plans).toHaveCount(4);
     await expect(plans.nth(0)).toContainText('No monthly fee');
-    await expect(plans.nth(0)).toContainText('R1,490 per funeral');
-    await expect(page.locator('.pro-plan.featured')).toContainText('R6,500');
-    await expect(page.locator('.pro-plan.featured')).toContainText('5 funerals included each month');
-    await expect(page.locator('.pro-plan.featured')).toContainText('R899 per additional funeral');
-    await expect(plans.nth(2)).toContainText('R14,500');
-    await expect(plans.nth(2)).toContainText('15 funerals included each month');
-    await expect(plans.nth(2)).toContainText('R699 per additional funeral');
+    await expect(plans.nth(0)).toContainText('R399 per funeral');
+    await expect(page.locator('.pro-plan.featured')).toContainText('R2,990');
+    await expect(page.locator('.pro-plan.featured')).toContainText('10 funerals included each month');
+    await expect(page.locator('.pro-plan.featured')).toContainText('R299 per additional funeral');
+    await expect(plans.nth(2)).toContainText('R6,990');
+    await expect(plans.nth(2)).toContainText('30 funerals included each month');
+    await expect(plans.nth(2)).toContainText('R249 per additional funeral');
     await expect(plans.nth(2)).toContainText('Up to three branches');
     await page.locator('.pro-plan.featured').getByRole('link').click();
     await expect(page).toHaveURL(/\/contact\?topic=pro/);
@@ -47,10 +47,11 @@ test.describe('Memora Pro: the offer', () => {
   test('prices are clear: VAT, the onboarding fee, and Enterprise is quoted', async ({ page }) => {
     await page.goto('/pro');
     await expect(page.getByText(/Prices exclude VAT/)).toBeVisible();
-    await expect(page.getByText(/once-off onboarding R3,500/)).toBeVisible();
+    await expect(page.getByText(/Your first 3 funerals are free/)).toBeVisible();
+    await expect(page.getByText(/Month to month\. No setup fee\./).first()).toBeVisible();
     const enterprise = page.locator('.pro-plan.enterprise');
-    await expect(enterprise).toContainText('From R35,000');
-    await expect(enterprise).toContainText('Volume rates from R499');
+    await expect(enterprise).toContainText('From R14,990');
+    await expect(enterprise).toContainText('Volume rates from R219');
     await expect(enterprise.getByRole('link')).toHaveText('Talk to Memora');
     await expect(page.getByText(/Memora Complete/)).toBeVisible();
     for (const plan of await page.locator('.pro-plan').all()) {
@@ -245,9 +246,10 @@ test.describe('The legal pages say what Memora does', () => {
       await expect(page.getByRole('heading', { name: new RegExp(h.split(':')[0]) }).first()).toBeVisible();
     }
     const pro = page.locator('table.legal-table');
-    await expect(pro).toContainText('R1,490');
-    await expect(pro).toContainText('R6,500');
-    await expect(pro).toContainText('R14,500');
+    await expect(pro).toContainText('R399');
+    await expect(pro).toContainText('R2,990');
+    await expect(pro).toContainText('R6,990');
+    await expect(page.getByText(/first 3 funerals are free/i).first()).toBeVisible();
     await expect(page.getByText(/A funeral counts once, in the month its memorial is first published/)).toBeVisible();
   });
 

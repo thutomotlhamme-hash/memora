@@ -1,6 +1,6 @@
 import { ContactLink, LegalPage, SupplierDetails } from '@/components/LegalPage';
 import { contact, legal, paymentsOn } from '@/lib/config';
-import { PRICE_LABEL, PRODUCT, PRO_PLANS, VAT_RATE, formatMoney, type ProPlan } from '@/lib/plans';
+import { FREE_FUNERALS, PRICE_LABEL, PRODUCT, PRO_PLANS, VAT_RATE, formatMoney, type ProPlan } from '@/lib/plans';
 
 export const metadata = {
   title: 'Terms of use',
@@ -160,18 +160,21 @@ export default function TermsPage() {
           are charged at your plan’s price per additional funeral.
         </li>
         <li>
+          <strong>Your first {FREE_FUNERALS} funerals are free.</strong> A home’s first {FREE_FUNERALS} published funerals, on any plan and including any
+          published during a trial, are never charged one by one. A monthly fee, if your plan has one, still applies.
+        </li>
+        <li>
           <strong>Trial.</strong> Nothing is billed while your home is in trial. We tell you before we make your account active, and billing starts from that
           month.
         </li>
         <li>
-          <strong>Invoices</strong> are issued monthly for that month’s fee and funerals, with the once-off onboarding fee on the first one. Pay within 7 days of the
+          <strong>Invoices</strong> are issued monthly for that month’s fee and funerals, with any once-off onboarding fee in your agreement on the first one. Pay within 7 days of the
           invoice date unless your agreement says otherwise. Credits and corrections appear on the invoice with a reason.
         </li>
         <li>
-          <strong>Term and cancelling.</strong> Pay-as-you-go has no fixed term: stop whenever you like. Pro and Pro Plus run for 12 months from when your account
-          becomes active, then month to month. You may cancel a fixed-term agreement with 20 business days’ written notice; if you cancel before the term ends we
-          may charge a reasonable cancellation fee, as the Consumer Protection Act allows where it applies. After the first 12 months, give one calendar month’s
-          notice.
+          <strong>Term and cancelling.</strong> Pay-as-you-go, Pro and Pro Plus have no fixed term: they run month to month, and you may stop or change plan by
+          giving one calendar month’s notice. Enterprise runs for the term in its agreement. You may cancel a fixed-term agreement with 20 business days’ written
+          notice; if you cancel before the term ends we may charge a reasonable cancellation fee, as the Consumer Protection Act allows where it applies.
         </li>
         <li>
           <strong>Changing plan.</strong> Upgrades apply from the next month. Downgrades apply at the end of a fixed term. Your plan sets how many branches you may

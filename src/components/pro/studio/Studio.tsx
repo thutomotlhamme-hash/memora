@@ -8,7 +8,7 @@ import { NotificationBell } from '@/components/NotificationBell';
 import { MenuGuard } from '@/components/pro/MenuGuard';
 import { NewHomeMemorial, PublishForHome, RunSheetFor } from '@/components/pro/ProButtons';
 import { PastKeepsake } from '@/components/pro/PastKeepsake';
-import { PRO_PLANS, formatMoney, proInvoice } from '@/lib/plans';
+import { FREE_FUNERALS, PRO_PLANS, formatMoney, proInvoice } from '@/lib/plans';
 import { ALL_ROLES, ROLES, can, canGrantRole, canIn, type Permission, type Principal, type Role } from '@/lib/rbac';
 import type { Invite } from '@/lib/server/invites';
 import type { Branch, Group as TeamGroup, Invoice, Org } from '@/lib/server/pro';
@@ -350,7 +350,7 @@ export function Studio(d: StudioData) {
           {can(p, 'org.billing.view', org.id) ? (
             <Widget
               label={org.includedMemorials ? 'Allowance this month' : 'This month (excl. VAT)'}
-              value={org.includedMemorials ? `${org.publishedThisMonth} of ${org.includedMemorials}` : org.status === 'trial' ? 'Trial' : formatMoney(proInvoice(org, org.publishedThisMonth, false).total)}
+              value={org.includedMemorials ? `${org.publishedThisMonth} of ${org.includedMemorials}` : org.status === 'trial' ? 'Trial' : formatMoney(proInvoice(org, org.publishedThisMonth, false, 0, undefined, org.freeLeft).total)}
               note={
                 org.status === 'trial'
                   ? 'Trial: nothing billed yet'
@@ -1170,7 +1170,7 @@ export function Studio(d: StudioData) {
 
   function Billing() {
     const plan = PRO_PLANS[org.plan];
-    const bill = proInvoice(org, org.publishedThisMonth, false);
+    const bill = proInvoice(org, org.publishedThisMonth, false, 0, undefined, org.freeLeft);
     return (
       <div className="st-split">
         <section className="st-panel st-plan">
@@ -1185,6 +1185,11 @@ export function Studio(d: StudioData) {
             Excluding VAT. A funeral counts when its memorial is published, once. The allowance resets on the 1st.{' '}
             {org.status === 'trial' ? 'You’re in your trial: nothing is billed yet.' : 'To change plan, talk to Memora.'}
           </p>
+          {org.freeLeft - Math.min(org.freeLeft, org.publishedThisMonth) > 0 && (
+            <p className="st-sub">
+              Your first {FREE_FUNERALS} funerals are free: {org.freeLeft - Math.min(org.freeLeft, org.publishedThisMonth)} still to go.
+            </p>
+          )}
           {org.includedMemorials > 0 && (
             <div className="st-allowance" role="img" aria-label={`${org.publishedThisMonth} of ${org.includedMemorials} included funerals used`}>
               <span style={{ width: `${Math.min(100, (org.publishedThisMonth / org.includedMemorials) * 100)}%` }} />
@@ -1206,6 +1211,7 @@ export function Studio(d: StudioData) {
                   incl. {bill.overageMemorials} extra × {formatMoney(bill.overageRate)}
                 </small>
               )}
+              {org.status !== 'trial' && bill.free > 0 && <small>{bill.free} free {bill.free === 1 ? 'funeral' : 'funerals'}, on us</small>}
             </div>
           </div>
         </section>

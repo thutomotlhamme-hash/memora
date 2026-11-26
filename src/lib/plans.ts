@@ -76,7 +76,7 @@ export const PRO_PLANS: Record<ProPlan, PlanDef> = {
     forWho: 'For smaller funeral homes, and homes starting with Memora.',
     monthlyMinor: 0,
     includedMemorials: 0,
-    overageMinor: 149000,
+    overageMinor: 39900,
     onboardingMinor: 0,
     branches: 1,
     agreementMonths: null,
@@ -85,13 +85,13 @@ export const PRO_PLANS: Record<ProPlan, PlanDef> = {
   pro: {
     name: 'Pro',
     short: 'Pro',
-    forWho: 'One branch, a steady number of funerals.',
-    monthlyMinor: 650000,
-    includedMemorials: 5,
-    overageMinor: 89900,
-    onboardingMinor: 350000,
+    forWho: 'One branch doing about ten or more funerals a month.',
+    monthlyMinor: 299000,
+    includedMemorials: 10,
+    overageMinor: 29900,
+    onboardingMinor: 0,
     branches: 1,
-    agreementMonths: 12,
+    agreementMonths: null,
     features: [
       'Everything in Pay-as-you-go',
       'Owner, branch manager and arranger roles',
@@ -106,22 +106,22 @@ export const PRO_PLANS: Record<ProPlan, PlanDef> = {
     name: 'Pro Plus',
     short: 'Pro Plus',
     forWho: 'Up to three branches under one owner.',
-    monthlyMinor: 1450000,
-    includedMemorials: 15,
-    overageMinor: 69900,
-    onboardingMinor: 650000,
+    monthlyMinor: 699000,
+    includedMemorials: 30,
+    overageMinor: 24900,
+    onboardingMinor: 0,
     branches: 3,
-    agreementMonths: 12,
+    agreementMonths: null,
     features: ['Everything in Pro', 'Up to three branches, each with its own team', 'Central owner view across branches', 'Branch-level reporting', 'Your own memorial web address, where supported'],
   },
   enterprise: {
     name: 'Enterprise',
     short: 'Enterprise',
     forWho: 'For groups, franchises, insurers and high-volume operators.',
-    monthlyMinor: 3500000,
-    includedMemorials: 50,
-    overageMinor: 49900,
-    onboardingMinor: 950000,
+    monthlyMinor: 1499000,
+    includedMemorials: 60,
+    overageMinor: 21900,
+    onboardingMinor: 0,
     branches: null,
     quoted: true,
     agreementMonths: 12,
@@ -129,9 +129,18 @@ export const PRO_PLANS: Record<ProPlan, PlanDef> = {
   },
 };
 
+/** Every new funeral home's first published funerals are on us: they see it work before they pay. */
+export const FREE_FUNERALS = 3;
+
+/** What we suggest a home charges a family for a memorial in its package: the price families pay us directly. */
+export const SUGGESTED_RETAIL_MINOR = PRODUCT.amountMinor;
+
+/** Free funerals a home still has at the start of a month, from how many it published before. */
+export const freeLeft = (publishedBefore: number) => Math.max(0, FREE_FUNERALS - Math.max(0, Math.floor(publishedBefore)));
+
 export const isProPlan = (v: unknown): v is ProPlan => typeof v === 'string' && v in PRO_PLANS;
 
-/** "Pro · R6,500/mo · 5 included · R899 extra": how the command centre names a plan. */
+/** "Pro · R2,990/mo · 10 included · R299 extra": how the command centre names a plan. */
 export function planLabel(plan: ProPlan): string {
   const p = PRO_PLANS[plan];
   if (p.quoted) return `${p.short} · Custom contract · from ${formatMoney(p.monthlyMinor)}/mo`;
@@ -153,6 +162,8 @@ export type InvoiceLines = {
   monthly: number;
   included: number;
   memorials: number;
+  /** Funerals this month covered by the home's first free funerals. */
+  free: number;
   overageMemorials: number;
   overageRate: number;
   usage: number;
@@ -169,13 +180,16 @@ export type InvoiceLines = {
 
 /**
  * One month's invoice, worked out the same way everywhere. Only published
- * memorials count; the allowance resets each month; onboarding is charged once.
+ * memorials count; the allowance resets each month; a home's first funerals are
+ * free (freeFunerals); onboarding, when a contract sets one, is charged once.
  * Whole cents only, so it is the same every time it is worked out.
  */
-export function proInvoice(terms: BillingTerms, memorials: number, firstInvoice: boolean, adjustmentsMinor = 0, vatRate = VAT_RATE): InvoiceLines {
+export function proInvoice(terms: BillingTerms, memorials: number, firstInvoice: boolean, adjustmentsMinor = 0, vatRate = VAT_RATE, freeFunerals = 0): InvoiceLines {
   const used = Math.max(0, Math.floor(memorials));
   const included = Math.max(0, Math.floor(terms.includedMemorials ?? 0));
-  const overageMemorials = Math.max(0, used - included);
+  // Free funerals cover what would otherwise be charged one by one, never the monthly fee.
+  const free = Math.min(Math.max(0, Math.floor(freeFunerals)), Math.max(0, used - included));
+  const overageMemorials = Math.max(0, used - included - free);
   const usage = overageMemorials * terms.perMemorialMinor;
   const onboarding = firstInvoice && !terms.onboardingPaid ? terms.onboardingFeeMinor : 0;
   const subtotal = Math.max(0, terms.monthlyFeeMinor + usage + onboarding + adjustmentsMinor);
@@ -184,6 +198,7 @@ export function proInvoice(terms: BillingTerms, memorials: number, firstInvoice:
     monthly: terms.monthlyFeeMinor,
     included,
     memorials: used,
+    free,
     overageMemorials,
     overageRate: terms.perMemorialMinor,
     usage,

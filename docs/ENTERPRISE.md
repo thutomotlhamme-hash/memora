@@ -10,14 +10,21 @@ Memora has two commercial worlds.
 
 | Plan | Monthly | Included / month | Each extra | Branches | Onboarding |
 | --- | --- | --- | --- | --- | --- |
-| Pro Pay-as-you-go | R0 | 0 | R1,490 | 1 | none |
-| Pro | R6,500 | 5 | R899 | 1 | R3,500 |
-| Pro Plus | R14,500 | 15 | R699 | 3 | R6,500 |
-| Enterprise | from R35,000 | 50 (contract) | from R499 (contract) | contract | from R9,500 (contract) |
+| Pro Pay-as-you-go | R0 | 0 | R399 | 1 | none |
+| Pro | R2,990 | 10 | R299 | 1 | none |
+| Pro Plus | R6,990 | 30 | R249 | 3 | none |
+| Enterprise | from R14,990 | 60 (contract) | from R219 (contract) | contract | by contract |
 
-All prices exclude VAT (15% is added on invoices). Every plan is the same shape: base fee,
-monthly allowance, price per extra memorial, and once-off onboarding. One function,
-`proInvoice`, works out every invoice.
+All prices exclude VAT (15% is added on invoices once Memora is VAT-registered). Every plan
+is the same shape: base fee, monthly allowance, price per extra memorial, and an onboarding
+fee only when a contract sets one. One function, `proInvoice`, works out every invoice.
+
+- **First 3 funerals free** (`FREE_FUNERALS`): a home's first three published funerals are
+  never charged one by one, on any plan, including ones published during a trial. They never
+  cover a monthly fee.
+- **Trade price under the family price**: homes buy below R899 (what families pay us
+  directly) and include it in their packages at R899, so every funeral earns them money.
+- PAYG, Pro and Pro Plus run month to month; Enterprise by contract.
 
 ### What counts
 

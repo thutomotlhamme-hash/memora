@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { SiteFooter, SiteHeader } from '@/components/SiteHeader';
-import { PRODUCT, PRO_PLANS, formatMoney, type ProPlan } from '@/lib/plans';
+import { FREE_FUNERALS, PRODUCT, PRO_PLANS, SUGGESTED_RETAIL_MINOR, formatMoney, type ProPlan } from '@/lib/plans';
 
 export const metadata = {
   title: 'Memora Pro for funeral homes',
@@ -57,7 +57,8 @@ export default function ProPage() {
             Plans for funeral homes
           </h2>
           <p className="muted" style={{ textAlign: 'center', marginTop: 8 }}>
-            A funeral counts when its memorial is published. Allowances reset every month. Prices exclude VAT.
+            Your first {FREE_FUNERALS} funerals are free, on any plan. No setup fees. A funeral counts when its memorial is published; allowances reset every month.
+            Prices exclude VAT.
           </p>
           <div className="pro-plan-grid">
             {ORDER.map((id) => {
@@ -123,7 +124,7 @@ export default function ProPage() {
                       ? 'Terms, allowance and onboarding set in your agreement.'
                       : p.agreementMonths
                         ? `${p.agreementMonths}-month agreement · once-off onboarding ${formatMoney(p.onboardingMinor)}`
-                        : 'Set yourself up. No onboarding fee.'}
+                        : 'Month to month. No setup fee.'}
                   </p>
                   <Link className={`btn ${id === 'pro' ? 'primary' : ''} block`} href={ask}>
                     {p.quoted ? 'Talk to Memora' : 'Get started'}
@@ -133,7 +134,8 @@ export default function ProPage() {
             })}
           </div>
           <p className="small muted" style={{ textAlign: 'center', marginTop: 22 }}>
-            A family buying a memorial themselves pays {formatMoney(PRODUCT.amountMinor)} once, for {PRODUCT.name}. Memora Pro is for funeral homes running funerals through Memora.{' '}
+            A family buying a memorial themselves pays {formatMoney(PRODUCT.amountMinor)} once, for {PRODUCT.name}: a fair price to include in your packages at{' '}
+            {formatMoney(SUGGESTED_RETAIL_MINOR)}, so every funeral earns you more than it costs.{' '}
             <Link href="/terms#pro">Memora Pro terms</Link>
           </p>
         </section>

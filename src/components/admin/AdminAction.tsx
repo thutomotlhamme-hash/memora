@@ -82,7 +82,7 @@ export function AddTeamMember() {
         }
       }}
     >
-      <input className="input" required placeholder="Their cellphone number or email" value={email} onChange={(e) => setEmail(e.target.value)} aria-label="Cellphone number or email of their Memora account" />
+      <input className="input" required placeholder="Their email" value={email} onChange={(e) => setEmail(e.target.value)} aria-label="Cellphone number or email of their Memora account" />
       <button className="btn primary" type="submit" disabled={busy}>
         {busy ? 'Adding…' : 'Add'}
       </button>

@@ -85,7 +85,7 @@ export default async function JoinPage({ params }: { params: Promise<{ token: st
           <h1>{joining ? `Welcome to ${invite.accountName}.` : family ? `A memorial for the ${who}.` : 'Welcome to Memora Pro.'}</h1>
           <p>
             {joining
-              ? `You’ve been asked to join ${invite.accountName} on Memora, in ${invite.groupName}. Sign in with your cellphone number and you’re in.`
+              ? `You’ve been asked to join ${invite.accountName} on Memora, in ${invite.groupName}. Sign in with your email and you’re in.`
               : family
               ? `${invite.orgName} has asked you to tell your loved one’s story. It takes about fifteen minutes, from your phone.`
               : 'Your funeral home, your branding, on every memorial and printed programme. Set up takes two minutes.'}
@@ -94,7 +94,7 @@ export default async function JoinPage({ params }: { params: Promise<{ token: st
             {joining ? (
               <>
                 <li>
-                  <b>Your account.</b> Your cellphone number is how you log in.
+                  <b>Your account.</b> Your email is how you log in.
                 </li>
                 <li>
                   <b>Your role.</b> {invite.groupName}: you see exactly what that role allows.
@@ -147,7 +147,7 @@ export default async function JoinPage({ params }: { params: Promise<{ token: st
           <h2>{step === 1 ? 'Your Memora account' : joining ? `Join ${invite.accountName}` : family ? 'Start the memorial' : 'Your funeral home'}</h2>
           {!user ? (
             <>
-              <p className="join-help">Use your cellphone number; it’s how you’ll log in. Nothing is sent to your phone.</p>
+              <p className="join-help">Use your email; it’s how you’ll log in. We email you a code once to check it’s you.</p>
               <JoinAccount cta={joining ? 'Continue' : family ? 'Continue to the memorial' : 'Continue to set up'} />
             </>
           ) : (

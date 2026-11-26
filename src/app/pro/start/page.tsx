@@ -61,7 +61,7 @@ export default async function StartPro() {
           <h2>{step === 1 ? 'Your Memora account' : 'Your funeral home'}</h2>
           {!user ? (
             <>
-              <p className="join-help">Use your cellphone number; it’s how you’ll log in. Nothing is sent to your phone.</p>
+              <p className="join-help">Use your email; it’s how you’ll log in. We email you a code once to check it’s you.</p>
               <JoinAccount cta="Continue to set up" />
             </>
           ) : (

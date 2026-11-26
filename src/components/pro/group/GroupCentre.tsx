@@ -535,7 +535,7 @@ export function GroupCentre({
             {g.members.length === 0 && <li className="muted small">Nobody yet.</li>}
           </ul>
           {manage && (
-            <ActionForm endpoint={SELF} action="group.addMember" extra={{ groupId: g.id }} reset compact submit="Add" fields={[{ name: 'who', label: 'Cellphone number or email', type: 'text', placeholder: '082 123 4567' }]} />
+            <ActionForm endpoint={SELF} action="group.addMember" extra={{ groupId: g.id }} reset compact submit="Add" fields={[{ name: 'who', label: 'Their email', type: 'text', placeholder: 'name@example.com' }]} />
           )}
         </article>
       );

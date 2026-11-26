@@ -21,7 +21,7 @@ export async function PeoplePanel({ admin, p, q, id }: { admin: SupabaseClient; 
           Find a person
         </label>
         <div className="row" style={{ flexWrap: 'nowrap', gap: 8 }}>
-          <input id="people-q" className="input" name="q" defaultValue={q ?? ''} placeholder="Their cellphone number, e.g. 072 123 4567" inputMode="tel" autoComplete="off" />
+          <input id="people-q" className="input" name="q" defaultValue={q ?? ''} placeholder="Their email, e.g. name@example.com" inputMode="email" autoComplete="off" />
           <button className="btn primary" type="submit">
             Find
           </button>

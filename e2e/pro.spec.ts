@@ -305,13 +305,17 @@ test.describe('Confirming numbers', () => {
     expect(reset.status()).toBe(403);
   });
 
-  test('while codes are off, a reset by code says so and the forgot page offers a person', async ({ page, request, baseURL }) => {
-    const reset = await request.post('/api/account/reset-code', { data: { action: 'send', phone: '0721234567' }, headers: { origin: baseURL! } });
-    expect(reset.status()).toBe(503);
+  test('forgot password asks for an email and fails gracefully without a backend', async ({ page, request }) => {
+    for (const path of ['/api/account/email-code', '/api/account/email-verify', '/api/account/set-password']) {
+      const r = await request.post(path, { data: { email: 'a@b.co' }, headers: { origin: 'https://evil.example' } });
+      expect(r.status()).toBe(403);
+    }
     await page.goto('/account/forgot');
-    await page.getByLabel('Cellphone number or email').fill('072 123 4567');
-    await page.getByRole('button', { name: 'Continue' }).click();
-    await expect(page.getByRole('heading', { name: 'We’ll sort it out with you.' })).toBeVisible();
+    await page.getByLabel('Email address').fill('someone@example.com');
+    await page.getByRole('button', { name: 'Email me a code' }).click();
+    const alert = page.locator('.note.error[role="alert"]');
+    await expect(alert).toBeVisible();
+    await expect(alert).not.toContainText(/TypeError|undefined|stack/i);
   });
 
   test('confirming your number needs you to log in first', async ({ page }) => {
@@ -319,10 +323,10 @@ test.describe('Confirming numbers', () => {
     await expect(page).toHaveURL(/\/account\/login/);
   });
 
-  test('the privacy policy says when we message a number', async ({ page }) => {
+  test('the privacy policy says when we email a code', async ({ page }) => {
     await page.goto('/privacy');
-    await expect(page.getByText(/We message your number only when a one-time code is needed/)).toBeVisible();
-    await expect(page.getByText(/Meta \(WhatsApp\) and BulkSMS/)).toBeVisible();
+    await expect(page.getByText(/We email you a one-time code only when it’s needed/)).toBeVisible();
+    await expect(page.getByText(/Resend \(email delivery\)/)).toBeVisible();
   });
 });
 

@@ -54,7 +54,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       <StatusScreen
         eyebrow="Admin"
         title="Admin isn’t set up yet."
-        body="Add MEMORA_ADMIN_PHONES (your cellphone number) and SUPABASE_SECRET_KEY in Netlify → Environment variables, then redeploy."
+        body="Add MEMORA_ADMIN_EMAILS (your email) and SUPABASE_SECRET_KEY in Netlify → Environment variables, then redeploy."
       />
     );
   }
@@ -622,7 +622,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       <div className="grid-2" style={{ alignItems: 'start', marginBottom: 64 }}>
         <div className="card">
           <h2 className="h3">Owners</h2>
-          <p className="small muted">People sign in with their own account (cellphone or email). Access is tied to that account, so a forwarded link never gives anyone else access.</p>
+          <p className="small muted">People sign in with their own account (their email). Access is tied to that account, so a forwarded link never gives anyone else access.</p>
           {team.owners.map((e) => (
             <div className="kv" key={e}>
               <span>Owner</span>

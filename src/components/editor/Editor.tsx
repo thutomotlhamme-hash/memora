@@ -236,7 +236,7 @@ export function Editor(props: EditorProps) {
           {!owner && (
             <div className="guest-save">
               <p className="guest-note">
-                <strong>Saved on this device only.</strong> Save it to your cellphone number so you can come back from any phone.
+                <strong>Saved on this device only.</strong> Save it to your account so you can come back from any phone.
               </p>
               <button className="btn primary sm" type="button" onClick={() => setSaving(true)}>
                 Save it

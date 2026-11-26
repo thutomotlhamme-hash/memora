@@ -28,10 +28,9 @@ export default function PrivacyPage() {
       <h2>What we collect</h2>
       <ul>
         <li>
-          <strong>Your account:</strong> your name (optional), the cellphone number or email you log in with, and your password, stored only as a secure hash by our
-          sign-in provider. We message your number only when a one-time code is needed: to confirm the number is yours (before you publish a
-          memorial) or when you ask to reset your password. Codes go by WhatsApp, or by SMS if you choose. We never use your number for marketing, and we never phone
-          you to ask for a code. We record when your number was confirmed, and whether by a code or by our team after checking with you.
+          <strong>Your account:</strong> your name (optional), the email you log in with, and your password, stored only as a secure hash by our
+          sign-in provider. We email you a one-time code only when it’s needed: to prove the email is yours when you create the account, and when you
+          ask to reset your password. We never use your email for marketing, and we never phone or message you to ask for a code.
         </li>
         <li>
           <strong>Memorial content:</strong> the name, dates and portrait of the person who passed away, their life story, a family message, the funeral journey
@@ -102,7 +101,7 @@ export default function PrivacyPage() {
         <li>Supabase (database, file storage and sign-in), hosted in the European Union.</li>
         <li>Netlify (website hosting).</li>
         <li>iKhokha and Yoco (payments).</li>
-        <li>Meta (WhatsApp) and BulkSMS: only your number and the one-time code, to deliver it. Neither gets your memorial or anything else.</li>
+        <li>Resend (email delivery): only your email address and the one-time code or receipt, to deliver it. It never gets your memorial.</li>
         <li>
           OpenStreetMap and komoot’s Photon service (map tiles and place suggestions, used when you search for a place or set a map pin; only what you type in the
           search box is sent).

@@ -15,20 +15,45 @@ import type { Channels } from '@/lib/verify';
 type Mode = 'login' | 'register' | 'forgot' | 'reset';
 
 const COPY: Record<Mode, { eyebrow: string; title: string; lede: string; cta: string }> = {
-  login: { eyebrow: 'Welcome back', title: 'Log in to Memora.', lede: 'Your cellphone number (or email) and password.', cta: 'Log in' },
+  login: { eyebrow: 'Welcome back', title: 'Log in to Memora.', lede: 'Your email and password.', cta: 'Log in' },
   register: {
     eyebrow: 'Keep your memorial',
-    title: 'Save it in seconds.',
-    lede: 'Just your cellphone number and a password. No SMS, no email to wait for.',
+    title: 'Save it in a minute.',
+    lede: 'Your email and a password. We email you a code once, to check it’s really you.',
     cta: 'Create account',
   },
-  forgot: { eyebrow: 'Password help', title: 'Forgot your password?', lede: 'Tell us the cellphone number or email you signed up with.', cta: 'Continue' },
+  forgot: { eyebrow: 'Password help', title: 'Forgot your password?', lede: 'We’ll email you a 6-digit code, then you choose a new password.', cta: 'Continue' },
   reset: { eyebrow: 'Your password', title: 'Choose a new password.', lede: 'Use at least 8 characters, and don’t reuse a password from another site.', cta: 'Save new password' },
 };
 
 export function AuthForm({ mode, codes }: { mode: Mode; codes?: Channels }) {
   if (mode === 'login' || mode === 'register') return <QuickAuth mode={mode} />;
+  if (mode === 'forgot') return <ForgotByEmail />;
   return <PasswordForm mode={mode} codes={codes} />;
+}
+
+/** Forgot password: email → 6-digit code → new password → signed in. */
+function ForgotByEmail() {
+  const router = useRouter();
+  const params = useSearchParams();
+  const next = safeNext(params.get('next'));
+  const copy = COPY.forgot;
+  return (
+    <div className="auth-card">
+      <span className="eyebrow">{copy.eyebrow}</span>
+      <h1 className="h1">{copy.title}</h1>
+      <p className="muted" style={{ margin: 0 }}>
+        {copy.lede}
+      </p>
+      <QuickAccount
+        initialMode="reset"
+        onSignedIn={() => {
+          router.replace(next === '/' ? '/memorials' : next);
+          router.refresh();
+        }}
+      />
+    </div>
+  );
 }
 
 /** Log in / create account: cellphone first, then straight back to what you were doing. */

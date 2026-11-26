@@ -8,7 +8,7 @@ import { ALL_ROLES, ROLES, can, canGrantRole, canIn, isRole, type Permission, ty
 import { createInvite, revokeInvite } from './invites';
 import { refreshPublicPages } from './public-cache';
 import { generateAccountInvoices } from './enterprise';
-import { homeAudience, notify, teamHref } from './notify';
+import { homeAudience, notify, platformAudience, teamHref } from './notify';
 import { lockedParts, type BrandPart } from '../enterprise';
 
 type Row = Record<string, any>;
@@ -351,11 +351,11 @@ const PERMISSION_FOR: Record<string, Permission> = {
 };
 
 export function isProAction(action: string): boolean {
-  return action in PERMISSION_FOR || /^(group|invite|branch)\./.test(action) || action === 'org.brand' || action === 'memorial.setBranch';
+  return action in PERMISSION_FOR || /^(group|invite|branch)\./.test(action) || action === 'org.brand' || action === 'org.goPaid' || action === 'memorial.setBranch';
 }
 
 /** What a funeral home's own people may do from their dashboard (each still permission-checked). */
-export const ORG_SELF_SERVICE = new Set(['group.addMember', 'group.removeMember', 'org.brand', 'invite.create', 'invite.revoke', 'branch.create', 'branch.rename', 'branch.delete', 'memorial.setBranch']);
+export const ORG_SELF_SERVICE = new Set(['org.goPaid', 'group.addMember', 'group.removeMember', 'org.brand', 'invite.create', 'invite.revoke', 'branch.create', 'branch.rename', 'branch.delete', 'memorial.setBranch']);
 
 export async function performProAction(admin: SupabaseClient, actor: Principal, input: ProInput): Promise<ProResult> {
   const needed = PERMISSION_FOR[input.action];
@@ -396,6 +396,45 @@ export async function performProAction(admin: SupabaseClient, actor: Principal, 
       await log(admin, actor.userId, 'ORG_UPDATED', { org: input.id, fields: Object.keys(patch).filter((k) => k !== 'updated_at') });
       refreshPublicPages();
       return { ok: true, message: 'Saved.' };
+    }
+    case 'org.goPaid': {
+      // The home's owner moves it from its free funerals onto a plan, from the dashboard.
+      if (!uuid(input.id) || !actor.orgRoles.get(input.id)?.has('org_owner')) return { ok: false, error: 'Only the funeral home’s owner can choose a plan.', status: 403 };
+      const plan = input.plan;
+      if (plan !== 'payg' && plan !== 'pro' && plan !== 'pro_plus') return { ok: false, error: 'Choose a plan.', status: 400 };
+      if (input.agreed !== true) return { ok: false, error: 'Please agree to the Memora Pro terms to continue.', status: 400 };
+      const email = text(input.billingEmail, 200).toLowerCase();
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, error: 'Check the email address for invoices.', status: 400 };
+      const { data: cur } = await admin.from('memora_orgs').select('name,status,account_id,contact_email').eq('id', input.id).maybeSingle();
+      if (!cur) return { ok: false, error: 'Funeral home not found.', status: 404 };
+      if (cur.account_id) return { ok: false, error: 'Your group’s contract covers billing. Ask head office.', status: 409 };
+      if (cur.status !== 'trial') return { ok: false, error: cur.status === 'active' ? 'You’re already on a plan. To change it, talk to Memora.' : 'This funeral home is switched off. Contact Memora.', status: 409 };
+      const p = PRO_PLANS[plan];
+      await admin
+        .from('memora_orgs')
+        .update({
+          plan,
+          status: 'active',
+          monthly_fee_minor: p.monthlyMinor,
+          included_memorials: p.includedMemorials,
+          per_memorial_minor: p.overageMinor,
+          onboarding_fee_minor: 0,
+          onboarding_paid: true,
+          contract_start: now.slice(0, 10),
+          ...(email ? { contact_email: email } : {}),
+          updated_at: now,
+        })
+        .eq('id', input.id)
+        .eq('status', 'trial');
+      await admin.from('memora_activity_log').insert({ actor_user_id: actor.userId, action: 'ADMIN_PRO_TERMS_ACCEPTED', metadata: { home: cur.name, plan, terms: text(input.termsVersion, 20) || 'unknown', self: true }, org_id: input.id });
+      await log(admin, actor.userId, 'ORG_WENT_PAID', { org: input.id, plan });
+      await notify(
+        admin,
+        await platformAudience(admin, 'orgs.billing'),
+        { kind: 'home_paid', tone: 'good', title: `${cur.name} chose ${p.name}`, body: 'They switched from their free funerals to a paid plan themselves. Invoices start this month.', href: `/admin?tab=homes#${input.id}`, key: `home_paid:${input.id}` },
+        actor.userId,
+      );
+      return { ok: true, message: `You’re on ${p.name}. Publish as many funerals as you need; we invoice you monthly.` };
     }
     case 'org.brand': {
       // A funeral home's own owner or manager: logo and colour only.

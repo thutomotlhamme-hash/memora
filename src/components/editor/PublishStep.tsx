@@ -113,6 +113,7 @@ function HomePublish({
   const toast = useToast();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [planHref, setPlanHref] = useState('');
   const [ask, setAsk] = useState(false);
   const [told, setTold] = useState(false);
   const [needPhone, setNeedPhone] = useState(false);
@@ -174,6 +175,7 @@ function HomePublish({
         setBusy(false);
         return;
       }
+      setPlanHref(body?.code === 'CHOOSE_PLAN' && typeof body.href === 'string' ? body.href : '');
       if (!res.ok) throw new Error(body?.error || 'Could not publish.');
       setMeta({ ...body.meta, home: meta.home });
       toast('The memorial is live.');
@@ -188,7 +190,15 @@ function HomePublish({
       {head('Ready to publish.', `Publishing is billed to ${home.name} on your Memora Pro plan. The family pays nothing.`)}
       {error && (
         <div className="note error" role="alert" style={{ marginTop: 16 }}>
-          {error}
+          <span>
+            {error}
+            {planHref && (
+              <>
+                {' '}
+                <Link href={planHref}>Choose a plan →</Link>
+              </>
+            )}
+          </span>
         </div>
       )}
       <div className="row" style={{ marginTop: 24 }}>

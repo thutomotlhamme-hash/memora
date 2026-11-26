@@ -6,6 +6,7 @@ import { Brand } from '@/components/Brand';
 import { InviteList } from '@/components/pro/InviteList';
 import { NotificationBell } from '@/components/NotificationBell';
 import { MenuGuard } from '@/components/pro/MenuGuard';
+import { ChoosePlan } from '@/components/pro/ChoosePlan';
 import { NewHomeMemorial, PublishForHome, RunSheetFor } from '@/components/pro/ProButtons';
 import { PastKeepsake } from '@/components/pro/PastKeepsake';
 import { FREE_FUNERALS, PRO_PLANS, formatMoney, proInvoice } from '@/lib/plans';
@@ -299,6 +300,7 @@ export function Studio(d: StudioData) {
     const waitingLinks = d.families.filter((f) => f.state === 'open');
     const mine = d.funerals.filter((f) => f.own && f.stage !== 'past');
     const publishedThisMonth = org.publishedThisMonth;
+    const trialUsed = FREE_FUNERALS - org.freeLeft + org.publishedThisMonth;
     return (
       <>
         {d.welcome && (
@@ -312,6 +314,27 @@ export function Studio(d: StudioData) {
             <a className="text-link" href="/account/confirm?next=/pro/dashboard">
               Confirm now
             </a>
+          </Banner>
+        )}
+        {org.status === 'trial' && !d.visiting && !d.preview && (
+          <Banner tone={trialUsed >= FREE_FUNERALS ? 'warn' : 'info'}>
+            {trialUsed >= FREE_FUNERALS ? (
+              <>
+                <strong>Your {FREE_FUNERALS} free funerals are used.</strong> {persona === 'owner' ? 'Choose a plan to keep publishing; it takes a minute.' : 'Ask your owner to choose a plan so you can keep publishing.'}{' '}
+              </>
+            ) : (
+              <>
+                <strong>
+                  {FREE_FUNERALS - trialUsed} of {FREE_FUNERALS} free funerals left.
+                </strong>{' '}
+                Publish them on us, then choose a plan.{' '}
+              </>
+            )}
+            {persona === 'owner' && (
+              <Link className="text-link" href={href('billing')}>
+                Plans
+              </Link>
+            )}
           </Banner>
         )}
         {persona === 'owner' && !d.visiting && !d.preview && <Setup />}
@@ -1201,6 +1224,10 @@ export function Studio(d: StudioData) {
     const plan = PRO_PLANS[org.plan];
     const bill = proInvoice(org, org.publishedThisMonth, false, 0, undefined, org.freeLeft);
     return (
+      <>
+        {org.status === 'trial' && persona === 'owner' && !d.visiting && !d.preview && (
+          <ChoosePlan orgId={org.id} email={org.contactEmail} used={FREE_FUNERALS - org.freeLeft + org.publishedThisMonth} free={FREE_FUNERALS} />
+        )}
       <div className="st-split">
         <section className="st-panel st-plan">
           <span className="st-eyebrow">Your plan</span>
@@ -1271,6 +1298,7 @@ export function Studio(d: StudioData) {
           </div>
         </section>
       </div>
+      </>
     );
   }
 

@@ -2404,3 +2404,15 @@ button.text-link::after { content: ''; position: absolute; inset: -11px -4px; }
   .pitch-price { grid-template-columns: 1fr 1fr; }
   .pitch-price > div { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* ---------------------------------------------------------------- Choose a plan (a home in trial) */
+.choose-plan { display: grid; gap: 16px; margin-bottom: 20px; }
+.choose-plan h2 { margin: 0; }
+.choose-plan .st-sub { margin: 0; }
+.choose-plan .btn.primary { justify-self: start; }
+.cp-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.cp-option { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; border-radius: var(--r); border: 1.5px solid var(--line); background: var(--card); cursor: pointer; }
+.cp-option.on { border-color: var(--home, var(--clay)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--home, var(--clay)) 16%, transparent); }
+.cp-option input { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--home, var(--clay)); flex: none; }
+.cp-option span { display: grid; gap: 3px; }
+.cp-option small { font-size: 13px; line-height: 1.4; }

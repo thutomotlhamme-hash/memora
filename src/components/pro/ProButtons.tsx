@@ -52,6 +52,7 @@ export function PublishForHome({ caseId, name }: { caseId: string; name?: string
   const [busy, setBusy] = useState(false);
   const [ask, setAsk] = useState(false);
   const [needPhone, setNeedPhone] = useState(false);
+  const [plan, setPlan] = useState<{ text: string; href: string } | null>(null);
   const publish = async () => {
     setBusy(true);
     const res = await fetch(`/api/memorials/${caseId}/publish`, { method: 'POST' }).catch(() => null);
@@ -59,6 +60,7 @@ export function PublishForHome({ caseId, name }: { caseId: string; name?: string
     setBusy(false);
     setAsk(false);
     if (body?.code === 'CONFIRM_PHONE') return setNeedPhone(true);
+    if (body?.code === 'CHOOSE_PLAN') return setPlan({ text: body.error, href: body.href });
     toast(res?.ok ? 'Published. The memorial is live.' : body?.error || 'Could not publish.', res?.ok ? 'info' : 'error');
     if (res?.ok) router.refresh();
   };
@@ -88,6 +90,19 @@ export function PublishForHome({ caseId, name }: { caseId: string; name?: string
         onDone={() => {
           setNeedPhone(false);
           void publish();
+        }}
+      />
+      <ConfirmSheet
+        open={Boolean(plan)}
+        title="Your free funerals are used"
+        points={[plan?.text ?? '', 'The memorial stays saved as it is. Publish it as soon as a plan is chosen.']}
+        confirm="Choose a plan"
+        tone="accent"
+        onCancel={() => setPlan(null)}
+        onConfirm={() => {
+          const href = plan?.href;
+          setPlan(null);
+          if (href) router.push(href);
         }}
       />
     </>

@@ -4,7 +4,7 @@ import { getAccess } from '@/lib/server/access';
 import { caseOrg, publishCase } from '@/lib/server/org-cases';
 import { getAdminSupabase } from '@/lib/supabase/admin';
 import { paymentsOn } from '@/lib/config';
-import { archiveDate } from '@/lib/plans';
+import { FREE_FUNERALS, archiveDate } from '@/lib/plans';
 import { isCasePaid, loadOwnedCase } from '@/lib/server/cases';
 import { requireOwner } from '@/lib/server/guard';
 import { fail, json } from '@/lib/server/http';
@@ -37,6 +37,23 @@ export async function POST(request: Request, { params }: Ctx) {
     const access = await getAccess();
     if (!canIn(access?.principal ?? null, 'org.memorials.publish', org.orgId, org.branchId)) return fail('Only the funeral home’s staff for this branch can publish this memorial.', 403);
     if (org.status === 'disabled') return fail('This funeral home’s Memora is switched off. Contact Memora.', 403);
+    // In trial a home has its free funerals; after those, its owner chooses a plan (from the dashboard, in a minute).
+    if (org.status === 'trial') {
+      const [{ count }, { data: cur }] = await Promise.all([
+        admin.from('memora_org_usage').select('case_id', { count: 'exact', head: true }).eq('org_id', org.orgId),
+        admin.from('memora_cases').select('status').eq('id', id).maybeSingle(),
+      ]);
+      if (cur?.status === 'DRAFT' && (count ?? 0) >= FREE_FUNERALS) {
+        const owner = access?.principal.orgRoles.get(org.orgId)?.has('org_owner');
+        return fail(
+          owner
+            ? `You’ve used your ${FREE_FUNERALS} free funerals. Choose a plan under Plan & billing to keep publishing; it takes a minute.`
+            : `Your funeral home has used its ${FREE_FUNERALS} free funerals. Ask your owner to choose a plan under Plan & billing, then publish.`,
+          402,
+          { code: 'CHOOSE_PLAN', href: `/pro/dashboard?home=${org.orgId}&tab=billing` },
+        );
+      }
+    }
     const out = await publishCase(admin, id, user.id, { org: org.orgId, billed_to: 'funeral_home' });
     return out.ok ? json({ meta: out.meta }) : fail(out.error, out.status);
   }

@@ -56,7 +56,11 @@ export interface ArtifactInput {
   url: string;
   slug: string;
   brand?: PrintBrand | null;
+  /** What guests left on the memorial, for the keepsake book: shown messages and how many came. */
+  guests?: KeepsakeGuests | null;
 }
+
+export type KeepsakeGuests = { messages: { name: string; message: string }[]; coming: number };
 
 /** Turns a funeral home's logo into a PNG data URL the PDFs can embed. Without a usable logo, just the name prints. */
 export async function prepareBrand(b: { name: string; logoUrl?: string; colour?: string } | null | undefined): Promise<PrintBrand | null> {
@@ -1275,6 +1279,41 @@ class Pdf {
     this.y += h + 8;
   }
 
+  /** What guests wrote on the memorial, each message with its writer, and how many came. */
+  guestMessages(guests: KeepsakeGuests) {
+    const d = this.doc;
+    this.newPage();
+    this.section('From those who came', 'Words for the family');
+    const n = guests.messages.length;
+    const count = [guests.coming > 0 ? `${guests.coming} ${guests.coming === 1 ? 'person' : 'people'} said they would be there` : '', `${n} ${n === 1 ? 'message was' : 'messages were'} left on the memorial`]
+      .filter(Boolean)
+      .join(', and ');
+    this.face('italic', 10.5, P.dusk);
+    d.text(`${count[0].toUpperCase()}${count.slice(1)}.`, MARGIN, this.y);
+    this.y += this.lh(10.5) + 6;
+    const width = PAGE_W - MARGIN * 2 - 6;
+    for (const m of guests.messages) {
+      this.face('serif', 11.5, P.ink);
+      const lines = this.split(m.message, width);
+      const lh = this.lh(11.5, 1.5);
+      // Keep a short message and its writer together on one page.
+      this.ensure(Math.min(lines.length, 6) * lh + 14);
+      const top = this.y - lh * 0.75;
+      for (const line of lines) {
+        this.ensure(lh);
+        this.face('serif', 11.5, P.ink);
+        d.text(line, MARGIN + 6, this.y);
+        this.y += lh;
+      }
+      d.setDrawColor(...P.bloom);
+      d.setLineWidth(0.5);
+      d.line(MARGIN, top, MARGIN, Math.max(top, this.y - lh * 0.6));
+      this.face('sansBold', 8.5, P.clay);
+      d.text(m.name.toUpperCase(), MARGIN + 6, this.y + 1.5, { charSpace: 0.5 });
+      this.y += 11;
+    }
+  }
+
   /** The last word: the family's message, centred, with a QR code to the memorial. */
   async closing(draft: Draft, url: string) {
     const d = this.doc;
@@ -1432,8 +1471,8 @@ export async function programmeBooklet({ draft, url, slug, brand }: ArtifactInpu
   out.save(file(slug, 'programme-booklet', 'pdf'));
 }
 
-/** The complete keepsake: story, programme, journey and family message. */
-export async function keepsakePdf({ draft, url, slug, brand }: ArtifactInput) {
+/** The complete keepsake: story, programme, journey, guests' messages and the family message. */
+export async function keepsakePdf({ draft, url, slug, brand, guests }: ArtifactInput) {
   const pdf = await new Pdf(displayName(draft.person), 'MEMORA', { brand }).init();
   await pdf.cover(draft, 'A life remembered', serviceLine(draft));
   pdf.newPage();
@@ -1448,6 +1487,7 @@ export async function keepsakePdf({ draft, url, slug, brand }: ArtifactInput) {
     if (draft.programme.items.length) pdf.ensure(80);
     await pdf.journey(draft, url);
   }
+  if (guests?.messages.length) pdf.guestMessages(guests);
   await pdf.closing(draft, url);
   pdf.save(file(slug, 'keepsake', 'pdf'));
 }

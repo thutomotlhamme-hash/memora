@@ -82,12 +82,22 @@ const ITEMS: Item[] = [
     key: 'keepsake',
     kind: 'A4 PDF',
     title: 'Keepsake book',
-    body: 'Everything, preserved and printable: their story, the programme, the journey and the family’s words.',
+    body: 'Everything, preserved and printable: their story, the programme, the journey, the messages guests left and the family’s words.',
     action: 'Download PDF',
     run: A.keepsakePdf,
     dark: true,
   },
 ];
+
+/** The guestbook for the keepsake book; none when it can't be loaded (the book still prints). */
+async function keepsakeGuests(caseId: string): Promise<A.KeepsakeGuests | null> {
+  const r = await fetch(`/api/memorials/${caseId}/guestbook`).catch(() => null);
+  const book = r?.ok ? ((await r.json().catch(() => null)) as { entries: { name: string; message: string; hidden: boolean; createdAt: string }[]; coming: number } | null) : null;
+  if (!book) return null;
+  // Oldest first, as they were written.
+  const messages = book.entries.filter((e) => e.message && !e.hidden).reverse().map(({ name, message }) => ({ name, message }));
+  return { messages, coming: book.coming };
+}
 
 export function ArtifactStudio({
   draft,
@@ -169,7 +179,9 @@ export function ArtifactStudio({
                   setBusy(item.key);
                   try {
                     prepared.current ??= A.prepareBrand(brand);
-                    await item.run({ draft, url, slug, brand: await prepared.current });
+                    // The keepsake book keeps what guests wrote: the messages still shown on the memorial.
+                    const guests = item.key === 'keepsake' ? await keepsakeGuests(caseId) : null;
+                    await item.run({ draft, url, slug, brand: await prepared.current, guests });
                     toast(`${item.title} downloaded.`);
                   } catch (err) {
                     toast(err instanceof Error ? err.message : 'Could not create this download.', 'error');

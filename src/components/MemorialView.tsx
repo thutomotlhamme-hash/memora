@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { dispositionLabel, displayName, initials, lifeDates, slugify, type Draft } from '@/lib/memorial';
 import { Brand } from './Brand';
+import { GuestBook, GuestBookPreview } from './GuestBook';
 import { LivePanel } from './LivePanel';
 import { LiveProvider } from './LiveMemorial';
 import { LiveStage } from './LiveStage';
@@ -40,7 +41,7 @@ export function MemorialView({
       {banner}
       {live ? (
         <LiveProvider slug={live.slug} initial={{ journey: draft.journey, programme: draft.programme, liveKey: live.liveKey, prayers: draft.prayers }}>
-          <MemorialPage draft={draft} path={path} name={name} formal={formal} hasJourney={hasJourney} />
+          <MemorialPage draft={draft} path={path} name={name} formal={formal} hasJourney={hasJourney} slug={live.slug} />
         </LiveProvider>
       ) : (
         <MemorialPage draft={draft} path={path} name={name} formal={formal} hasJourney={hasJourney} />
@@ -64,10 +65,10 @@ export function MemorialView({
   );
 }
 
-type BodyProps = { draft: Draft; path: string; name: string; formal: boolean; hasJourney: boolean };
+type BodyProps = { draft: Draft; path: string; name: string; formal: boolean; hasJourney: boolean; slug?: string };
 
 /** Everything inside the live data: the on-the-day stage first, then the memorial itself. */
-function MemorialPage({ draft, path, name, formal, hasJourney }: BodyProps) {
+function MemorialPage({ draft, path, name, formal, hasJourney, slug }: BodyProps) {
   const p = draft.person;
   return (
     <>
@@ -115,18 +116,19 @@ function MemorialPage({ draft, path, name, formal, hasJourney }: BodyProps) {
           {formal && <a href="#programme">Programme</a>}
           {hasJourney && <a href="#journey">Funeral journey</a>}
           {draft.story.familyMessage && <a href="#family">From the family</a>}
+          <a href="#messages">Messages</a>
           <a href="#share">Share</a>
         </div>
       </nav>
 
       <main className="container">
-        <MemorialBody draft={draft} path={path} name={name} formal={formal} hasJourney={hasJourney} />
+        <MemorialBody draft={draft} path={path} name={name} formal={formal} hasJourney={hasJourney} slug={slug} />
       </main>
     </>
   );
 }
 
-function MemorialBody({ draft, path, name, formal, hasJourney }: BodyProps) {
+function MemorialBody({ draft, path, name, formal, hasJourney, slug }: BodyProps) {
   return (
     <>
       <ProcessionCard journey={draft.journey} />
@@ -193,6 +195,8 @@ function MemorialBody({ draft, path, name, formal, hasJourney }: BodyProps) {
           </div>
         </section>
       )}
+
+      {slug ? <GuestBook slug={slug} name={displayName(draft.person, '')} /> : <GuestBookPreview />}
 
       <section className="m-section no-print" id="share">
         <MemorialShare path={path} name={name} qrName={slugify(name) || 'memorial'} />

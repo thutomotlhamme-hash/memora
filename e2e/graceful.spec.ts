@@ -48,6 +48,27 @@ test.describe('APIs answer with clear errors, never a crash', () => {
     expect((await res.json()).error).toMatch(/refused/i);
   });
 
+  test('the guestbook refuses spam and bad messages before touching the database', async ({ request, baseURL }) => {
+    const url = '/api/live/nobody-by-this-name/guestbook';
+    const headers = { origin: baseURL! };
+    expect((await request.post(url, { data: { name: 'A', message: 'Hello' }, headers: { origin: 'https://evil.example' } })).status()).toBe(403);
+    expect((await request.post(url, { data: { name: 'Bot', message: 'Hello', website: 'http://spam' }, headers })).status()).toBe(400);
+    const link = await request.post(url, { data: { name: 'Bot', message: 'Cheap loans at www.loans.co.za' }, headers });
+    expect(link.status()).toBe(400);
+    expect((await link.json()).errors.message).toMatch(/Links/);
+    const empty = await request.post(url, { data: { name: '', message: '' }, headers });
+    expect(empty.status()).toBe(400);
+    expect((await empty.json()).errors.name).toBeTruthy();
+    // A good message for a memorial that isn't there: never a 500.
+    expect([404, 503]).toContain((await request.post(url, { data: { name: 'Lerato', message: 'Rest well' }, headers })).status());
+    expect([404, 503]).toContain((await request.get(url)).status());
+  });
+
+  test('a family’s guestbook needs the family', async ({ request, baseURL }) => {
+    const res = await request.get('/api/memorials/11111111-1111-1111-1111-111111111111/guestbook', { headers: { origin: baseURL! } });
+    expect([401, 503]).toContain(res.status());
+  });
+
   test('the run-sheet API rejects a bad token', async ({ request, baseURL }) => {
     const res = await request.post('/api/run/not-a-real-token', { data: { liveKey: 'x' }, headers: { origin: baseURL! } });
     // 404 in production; 503 here, where the test server has no database. Never a 500.

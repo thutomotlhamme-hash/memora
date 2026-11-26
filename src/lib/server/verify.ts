@@ -171,8 +171,8 @@ export async function checkCode(admin: SupabaseClient, input: { phone: string; p
 
 /** Best-effort brake per connection (per server instance), on top of the per-number limits. */
 const hits = new Map<string, number[]>();
-export function tooManyFrom(request: Request, max = 20): boolean {
-  const ip = request.headers.get('x-nf-client-connection-ip') || request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
+export function tooManyFrom(request: Request, max = 20, bucket = ''): boolean {
+  const ip = `${bucket}:${request.headers.get('x-nf-client-connection-ip') || request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'}`;
   const now = Date.now();
   const list = (hits.get(ip) ?? []).filter((t) => now - t < 3_600_000);
   list.push(now);

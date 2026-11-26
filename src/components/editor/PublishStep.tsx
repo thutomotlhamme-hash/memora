@@ -454,6 +454,9 @@ function Published({ draft, meta, caseId, nav }: { draft: Draft; meta: CaseMeta;
               <Link className="btn accent" href={`/memorials/${caseId}/artifacts`}>
                 Cards, programme & keepsake →
               </Link>
+              <Link className="btn" href={`/memorials/${caseId}/guests`}>
+                Messages & who’s coming
+              </Link>
             </div>
           </div>
         </div>

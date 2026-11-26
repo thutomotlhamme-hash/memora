@@ -2367,3 +2367,4 @@ button.text-link::after { content: ''; position: absolute; inset: -11px -4px; }
   .gm-list > li { flex-direction: column; }
   .gm-stats > div { padding: 14px; }
 }
+.cal-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin: -8px 0 28px; font-size: 14.5px; color: var(--muted); }

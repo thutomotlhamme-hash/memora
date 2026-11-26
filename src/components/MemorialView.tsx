@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { dispositionLabel, displayName, initials, lifeDates, slugify, type Draft } from '@/lib/memorial';
+import { AddToCalendar } from './AddToCalendar';
 import { Brand } from './Brand';
 import { GuestBook, GuestBookPreview } from './GuestBook';
 import { LivePanel } from './LivePanel';
@@ -176,6 +177,7 @@ function MemorialBody({ draft, path, name, formal, hasJourney, slug }: BodyProps
                   {draft.disposition.notes ? ` · ${draft.disposition.notes}` : ''}
                 </span>
               )}
+              <AddToCalendar journey={draft.journey} name={name} path={path} />
               <JourneyTimeline journey={draft.journey} />
             </div>
           </div>

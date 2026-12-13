@@ -132,7 +132,7 @@ test('Yoco webhook signatures: valid, tampered, stale and multi-signature header
 import { PRICE_LABEL, PRODUCT, archiveDate } from '../src/lib/plans.ts';
 
 test('single product: price and one-year public period', () => {
-  assert.equal(PRICE_LABEL, 'R899');
+  assert.equal(PRICE_LABEL, 'R499');
   assert.equal(PRODUCT.publicDays, 365);
   assert.equal(archiveDate(new Date('2026-10-01T00:00:00Z')), '2027-10-01T00:00:00.000Z');
 });

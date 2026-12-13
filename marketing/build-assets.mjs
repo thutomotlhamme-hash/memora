@@ -1,5 +1,5 @@
 // Renders Memora's marketing assets (PNG + PDF) from HTML with Playwright.
-//   node marketing/build-assets.mjs            # uses https://memora-memorials.netlify.app
+//   node marketing/build-assets.mjs            # uses https://memorafunerals.netlify.app
 //   SITE=https://memora.co.za node marketing/build-assets.mjs
 // Needs Playwright with Chromium available (set PLAYWRIGHT_MODULE if it isn't resolvable).
 
@@ -13,7 +13,7 @@ const require = createRequire(import.meta.url);
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
 const out = join(here, 'assets');
-const SITE = (process.env.SITE || 'https://memora-memorials.netlify.app').replace(/\/$/, '');
+const SITE = (process.env.SITE || 'https://memorafunerals.netlify.app').replace(/\/$/, '');
 const SITE_LABEL = SITE.replace(/^https?:\/\//, '');
 
 function loadPlaywright() {
@@ -134,7 +134,7 @@ async function build() {
       html: `<div class="canvas paper" style="padding:84px">
         <div class="brand" style="font-size:40px"><span class="m">M</span><span class="w">Memora</span></div>
         <div class="eyebrow" style="color:var(--clayInk); font-size:24px; margin-top:auto">Build it free. Pay when you publish.</div>
-        <div class="serif" style="font-size:112px; line-height:.95; margin-top:20px">R899<span style="font-size:44px; color:var(--muted); letter-spacing:0"> once-off</span></div>
+        <div class="serif" style="font-size:112px; line-height:.95; margin-top:20px">R499<span style="font-size:44px; color:var(--muted); letter-spacing:0"> once-off</span></div>
         <div class="serif" style="font-size:52px; line-height:1.1; margin-top:24px; color:var(--ink2)">Less than printing 100 programmes.</div>
         <div style="display:grid; gap:18px; margin-top:52px; font-size:30px; color:var(--ink2)">
           <div class="check">Memorial page with Live Funeral Mode</div>
@@ -204,7 +204,7 @@ async function build() {
         <div style="font-size:11pt; color:var(--ink2); margin-top:5mm; line-height:1.5">Make it on your phone tonight. Guests get the programme, every stop with directions, and a live guide on the day. Download a print-ready programme too.</div>
         <div style="display:grid; gap:2.5mm; margin-top:7mm; font-size:10.5pt; color:var(--ink2)">
           <div class="check">Free to build and preview</div>
-          <div class="check">R899 once-off to publish · public for a year</div>
+          <div class="check">R499 once-off to publish · public for a year</div>
           <div class="check">Works on any phone, no app needed</div>
         </div>
         <div style="margin-top:auto; display:flex; align-items:center; gap:7mm; padding-top:6mm; border-top:0.3mm solid rgba(20,20,19,.15)">
@@ -225,14 +225,14 @@ async function build() {
         </div>
         <div style="margin-top:auto; display:flex; align-items:center; gap:10mm; position:relative">
           <img src="${qr}" style="width:62mm; height:62mm; background:#fff; padding:4mm; border-radius:5mm" />
-          <div style="font-size:15pt; line-height:1.5"><strong>Scan to start free</strong><br/>${SITE_LABEL}<br/><span style="color:var(--onNightMuted)">R899 once-off to publish</span></div>
+          <div style="font-size:15pt; line-height:1.5"><strong>Scan to start free</strong><br/>${SITE_LABEL}<br/><span style="color:var(--onNightMuted)">R499 once-off to publish</span></div>
         </div>
       </div>`,
     },
   ];
 
   const { chromium } = loadPlaywright();
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(process.env.CHROMIUM ? { executablePath: process.env.CHROMIUM } : {});
   for (const a of assets) {
     const p = await browser.newPage({ viewport: { width: a.w, height: a.h } });
     await p.setContent(page(a.w, a.h, a.html), { waitUntil: 'load' });

@@ -15,7 +15,7 @@ export default defineConfig({
   reporter: [['list']],
   outputDir: 'e2e/demo/output/results',
   use: {
-    baseURL: process.env.MEMORA_DEMO_URL ?? 'https://memora-memorials.netlify.app',
+    baseURL: process.env.MEMORA_DEMO_URL ?? 'https://memorafunerals.netlify.app',
     headless: Boolean(process.env.MEMORA_DEMO_HEADLESS),
     viewport: { width: 1280, height: 860 },
     launchOptions: { slowMo: Number(process.env.MEMORA_DEMO_SLOWMO ?? 250) },

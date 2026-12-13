@@ -5,7 +5,7 @@ export const CURRENCY = 'ZAR';
 
 export const PRODUCT = {
   name: 'Memora Complete',
-  amountMinor: 89900,
+  amountMinor: 49900,
   /** Days the memorial stays public after publishing. */
   publicDays: 365,
   tagline: 'Through the first year, to the unveiling.',

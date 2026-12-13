@@ -10,8 +10,8 @@ const termsOf = (plan: ProPlan, onboardingPaid = true): BillingTerms => ({
   onboardingPaid,
 });
 
-test('the family product is untouched: Memora Complete is R899 once-off', () => {
-  assert.equal(PRODUCT.amountMinor, 89900);
+test('the family product: Memora Complete is R499 once-off', () => {
+  assert.equal(PRODUCT.amountMinor, 49900);
   assert.equal(PRODUCT.publicDays, 365);
 });
 
@@ -35,7 +35,7 @@ test('the Pro price list', () => {
 
 test('a home buys at trade price and still earns on the family price', () => {
   for (const p of ['payg', 'pro', 'pro_plus'] as ProPlan[]) assert.ok(PRO_PLANS[p].overageMinor < SUGGESTED_RETAIL_MINOR, p);
-  assert.equal(SUGGESTED_RETAIL_MINOR - PRO_PLANS.payg.overageMinor, 50000, 'R500 a funeral on pay-as-you-go');
+  assert.equal(SUGGESTED_RETAIL_MINOR - PRO_PLANS.payg.overageMinor, 10000, 'R100 a funeral on pay-as-you-go');
 });
 
 test('Pay-as-you-go: no monthly fee, every funeral at R399, no onboarding', () => {

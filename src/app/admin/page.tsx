@@ -103,7 +103,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               Running Memora
             </h1>
           </div>
-          <a className="btn" href={`https://app.netlify.com/projects/${process.env.SITE_NAME || 'memora-memorials'}/forms`} target="_blank" rel="noopener noreferrer">
+          <a className="btn" href={`https://app.netlify.com/projects/${process.env.SITE_NAME || 'memorafunerals'}/forms`} target="_blank" rel="noopener noreferrer">
             Contact-form messages ↗
           </a>
         </div>

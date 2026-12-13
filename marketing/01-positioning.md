@@ -31,12 +31,12 @@ For South African families organising a funeral, Memora is the memorial and fune
 | One link | "One link for the programme, the journey and the directions." | Memorial page + QR + WhatsApp cards |
 | Nobody gets lost | "Every stop, pinned at the right gate." | Exact map pins, Live Funeral Mode, directions in each stop |
 | Done tonight | "Start with a name and a photo. Finish tonight." | Phone-first editor, free to build and preview |
-| Worth it | "Less than printing 100 programmes." | R899 once-off vs about R1 000 for 100 printed programmes |
+| Worth it | "Less than printing 100 programmes." | R499 once-off vs about R1 000 for 100 printed programmes |
 | A gift that helps | "Pay for it, send the link, we help them finish." | Give a memorial, team follow-up on WhatsApp |
 
 ## Price framing
 
-- **Anchor:** 100 printed A4 programmes cost about R1 000. A newspaper death notice costs R500–R2 000. Memora is **R899 once-off**, and families still print; we give them the print-ready PDF.
+- **Anchor:** 100 printed A4 programmes cost about R1 000. A newspaper death notice costs R500–R2 000. Memora is **R499 once-off**, and families still print; we give them the print-ready PDF.
 - **Free to try:** "Build and preview everything free. Pay only when you publish."
 - **Never** discount in a way that feels like a sale on grief ("Black Friday funerals"). Use partner codes and gifts instead.
 
@@ -71,6 +71,6 @@ For South African families organising a funeral, Memora is the memorial and fune
 | --- | --- |
 | "We already have someone doing the programme." | "Perfect. They can build it here and download a print-ready PDF, and the same details become the link and QR." |
 | "Old people aren't on smartphones." | "Print the programme for them. The QR is for everyone else, and it works on any phone camera." |
-| "R899 is a lot right now." | "It's less than 100 printed programmes, and it replaces the death notice and the directions chaos. Or ask a friend to gift it." |
+| "R499 is a lot right now." | "It's less than 100 printed programmes, and it replaces the death notice and the directions chaos. Or ask a friend to gift it." |
 | "What if the details change?" | "Change it once. The link, the QR and every download update straight away." |
 | "Is it private?" | "Nothing is public until you publish. The memorial is visible only to people with the link and isn't listed on Google." |

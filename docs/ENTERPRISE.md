@@ -10,10 +10,10 @@ Memora has two commercial worlds.
 
 | Plan | Monthly | Included / month | Each extra | Branches | Onboarding |
 | --- | --- | --- | --- | --- | --- |
-| Pro Pay-as-you-go | R0 | 0 | R399 | 1 | none |
-| Pro | R2,990 | 10 | R299 | 1 | none |
-| Pro Plus | R6,990 | 30 | R249 | 3 | none |
-| Enterprise | from R14,990 | 60 (contract) | from R219 (contract) | contract | by contract |
+| Pro Pay-as-you-go | R0 | 0 | R299 | 1 | none |
+| Pro | R1,990 | 10 | R199 | 1 | none |
+| Pro Plus | R4,990 | 30 | R179 | 3 | none |
+| Enterprise | from R9,990 | 60 (contract) | from R149 (contract) | contract | by contract |
 
 All prices exclude VAT (15% is added on invoices once Memora is VAT-registered). Every plan
 is the same shape: base fee, monthly allowance, price per extra memorial, and an onboarding

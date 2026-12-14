@@ -76,7 +76,7 @@ export const PRO_PLANS: Record<ProPlan, PlanDef> = {
     forWho: 'For smaller funeral homes, and homes starting with Memora.',
     monthlyMinor: 0,
     includedMemorials: 0,
-    overageMinor: 39900,
+    overageMinor: 29900,
     onboardingMinor: 0,
     branches: 1,
     agreementMonths: null,
@@ -86,9 +86,9 @@ export const PRO_PLANS: Record<ProPlan, PlanDef> = {
     name: 'Pro',
     short: 'Pro',
     forWho: 'One branch doing about ten or more funerals a month.',
-    monthlyMinor: 299000,
+    monthlyMinor: 199000,
     includedMemorials: 10,
-    overageMinor: 29900,
+    overageMinor: 19900,
     onboardingMinor: 0,
     branches: 1,
     agreementMonths: null,
@@ -106,9 +106,9 @@ export const PRO_PLANS: Record<ProPlan, PlanDef> = {
     name: 'Pro Plus',
     short: 'Pro Plus',
     forWho: 'Up to three branches under one owner.',
-    monthlyMinor: 699000,
+    monthlyMinor: 499000,
     includedMemorials: 30,
-    overageMinor: 24900,
+    overageMinor: 17900,
     onboardingMinor: 0,
     branches: 3,
     agreementMonths: null,
@@ -118,9 +118,9 @@ export const PRO_PLANS: Record<ProPlan, PlanDef> = {
     name: 'Enterprise',
     short: 'Enterprise',
     forWho: 'For groups, franchises, insurers and high-volume operators.',
-    monthlyMinor: 1499000,
+    monthlyMinor: 999000,
     includedMemorials: 60,
-    overageMinor: 21900,
+    overageMinor: 14900,
     onboardingMinor: 0,
     branches: null,
     quoted: true,
@@ -140,7 +140,7 @@ export const freeLeft = (publishedBefore: number) => Math.max(0, FREE_FUNERALS -
 
 export const isProPlan = (v: unknown): v is ProPlan => typeof v === 'string' && v in PRO_PLANS;
 
-/** "Pro · R2,990/mo · 10 included · R299 extra": how the command centre names a plan. */
+/** "Pro · R1,990/mo · 10 included · R199 extra": how the command centre names a plan. */
 export function planLabel(plan: ProPlan): string {
   const p = PRO_PLANS[plan];
   if (p.quoted) return `${p.short} · Custom contract · from ${formatMoney(p.monthlyMinor)}/mo`;

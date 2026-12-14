@@ -19,44 +19,44 @@ test('the Pro price list', () => {
   assert.deepEqual(
     Object.fromEntries((Object.keys(PRO_PLANS) as ProPlan[]).map((p) => [p, [PRO_PLANS[p].monthlyMinor, PRO_PLANS[p].includedMemorials, PRO_PLANS[p].overageMinor, PRO_PLANS[p].onboardingMinor, PRO_PLANS[p].branches]])),
     {
-      payg: [0, 0, 39900, 0, 1],
-      pro: [299000, 10, 29900, 0, 1],
-      pro_plus: [699000, 30, 24900, 0, 3],
-      enterprise: [1499000, 60, 21900, 0, null],
+      payg: [0, 0, 29900, 0, 1],
+      pro: [199000, 10, 19900, 0, 1],
+      pro_plus: [499000, 30, 17900, 0, 3],
+      enterprise: [999000, 60, 14900, 0, null],
     },
   );
-  assert.equal(planLabel('payg'), 'Pro PAYG · R399 / funeral');
-  assert.equal(planLabel('pro'), 'Pro · R2,990/mo · 10 included · R299 extra');
-  assert.equal(planLabel('pro_plus'), 'Pro Plus · R6,990/mo · 30 included · R249 extra');
-  assert.equal(planLabel('enterprise'), 'Enterprise · Custom contract · from R14,990/mo');
+  assert.equal(planLabel('payg'), 'Pro PAYG · R299 / funeral');
+  assert.equal(planLabel('pro'), 'Pro · R1,990/mo · 10 included · R199 extra');
+  assert.equal(planLabel('pro_plus'), 'Pro Plus · R4,990/mo · 30 included · R179 extra');
+  assert.equal(planLabel('enterprise'), 'Enterprise · Custom contract · from R9,990/mo');
   assert.ok(PRO_PLANS.enterprise.quoted, 'Enterprise is contracted, not checked out');
   assert.ok(!PRO_PLANS.payg.agreementMonths && !PRO_PLANS.pro.agreementMonths && !PRO_PLANS.pro_plus.agreementMonths, 'month to month');
 });
 
 test('a home buys at trade price and still earns on the family price', () => {
   for (const p of ['payg', 'pro', 'pro_plus'] as ProPlan[]) assert.ok(PRO_PLANS[p].overageMinor < SUGGESTED_RETAIL_MINOR, p);
-  assert.equal(SUGGESTED_RETAIL_MINOR - PRO_PLANS.payg.overageMinor, 10000, 'R100 a funeral on pay-as-you-go');
+  assert.equal(SUGGESTED_RETAIL_MINOR - PRO_PLANS.payg.overageMinor, 20000, 'R200 a funeral on pay-as-you-go');
 });
 
-test('Pay-as-you-go: no monthly fee, every funeral at R399, no onboarding', () => {
+test('Pay-as-you-go: no monthly fee, every funeral at R299, no onboarding', () => {
   const none = proInvoice(termsOf('payg', false), 0, true);
   assert.equal(none.subtotal, 0);
   const inv = proInvoice(termsOf('payg', false), 4, true);
   assert.equal(inv.overageMemorials, 4);
-  assert.equal(inv.usage, 4 * 39900);
+  assert.equal(inv.usage, 4 * 29900);
   assert.equal(inv.onboarding, 0);
-  assert.equal(inv.subtotal, 159600);
-  assert.equal(inv.vat, 23940);
-  assert.equal(inv.totalInclVat, 183540);
+  assert.equal(inv.subtotal, 119600);
+  assert.equal(inv.vat, 17940);
+  assert.equal(inv.totalInclVat, 137540);
 });
 
-test('Pro: ten funerals included, then R299 each; an onboarding fee only if a contract sets one', () => {
-  assert.equal(proInvoice(termsOf('pro'), 0, false).subtotal, 299000, 'the base fee is due even in a quiet month');
-  assert.equal(proInvoice(termsOf('pro'), 10, false).subtotal, 299000, 'ten are included');
+test('Pro: ten funerals included, then R199 each; an onboarding fee only if a contract sets one', () => {
+  assert.equal(proInvoice(termsOf('pro'), 0, false).subtotal, 199000, 'the base fee is due even in a quiet month');
+  assert.equal(proInvoice(termsOf('pro'), 10, false).subtotal, 199000, 'ten are included');
   const busy = proInvoice(termsOf('pro'), 13, false);
   assert.equal(busy.overageMemorials, 3);
-  assert.equal(busy.usage, 3 * 29900);
-  assert.equal(busy.subtotal, 299000 + 89700);
+  assert.equal(busy.usage, 3 * 19900);
+  assert.equal(busy.subtotal, 199000 + 59700);
   assert.equal(proInvoice(termsOf('pro', false), 2, true).onboarding, 0, 'no setup fee on the price list');
   const contract = { ...termsOf('pro', false), onboardingFeeMinor: 150000 };
   assert.equal(proInvoice(contract, 2, true).onboarding, 150000, 'a negotiated one goes on the first invoice');
@@ -64,11 +64,11 @@ test('Pro: ten funerals included, then R299 each; an onboarding fee only if a co
   assert.equal(proInvoice({ ...contract, onboardingPaid: true }, 2, true).onboarding, 0, 'not once paid');
 });
 
-test('Pro Plus: thirty included, then R249 each', () => {
-  assert.equal(proInvoice(termsOf('pro_plus'), 30, false).subtotal, 699000);
+test('Pro Plus: thirty included, then R179 each', () => {
+  assert.equal(proInvoice(termsOf('pro_plus'), 30, false).subtotal, 499000);
   const inv = proInvoice(termsOf('pro_plus'), 36, false);
   assert.equal(inv.overageMemorials, 6);
-  assert.equal(inv.subtotal, 699000 + 6 * 24900);
+  assert.equal(inv.subtotal, 499000 + 6 * 17900);
 });
 
 test('a home’s first three funerals are free, then it pays as normal', () => {
@@ -81,11 +81,11 @@ test('a home’s first three funerals are free, then it pays as normal', () => {
   const next = proInvoice(payg, 4, false, 0, 0, freeLeft(2));
   assert.equal(next.free, 1, 'one free left from the first month');
   assert.equal(next.overageMemorials, 3);
-  assert.equal(next.subtotal, 3 * 39900);
-  assert.equal(proInvoice(payg, 4, false, 0, 0, freeLeft(5)).subtotal, 4 * 39900, 'used up: every funeral is charged');
+  assert.equal(next.subtotal, 3 * 29900);
+  assert.equal(proInvoice(payg, 4, false, 0, 0, freeLeft(5)).subtotal, 4 * 29900, 'used up: every funeral is charged');
   const pro = proInvoice(termsOf('pro'), 12, false, 0, 0, 3);
   assert.equal(pro.free, 2, 'on a plan, they cover funerals beyond the allowance');
-  assert.equal(pro.subtotal, 299000 + 0, 'and never the monthly fee');
+  assert.equal(pro.subtotal, 199000 + 0, 'and never the monthly fee');
   assert.equal(proInvoice(termsOf('pro'), 4, false, 0, 0, 3).free, 0, 'within the allowance nothing is used up');
 });
 
@@ -100,11 +100,11 @@ test('Enterprise: the contract’s own terms, the same engine', () => {
 });
 
 test('credits and adjustments, and an invoice never goes below zero', () => {
-  const inv = proInvoice(termsOf('pro'), 11, false, -29900);
-  assert.equal(inv.subtotal, 299000);
-  assert.equal(inv.adjustments, -29900);
+  const inv = proInvoice(termsOf('pro'), 11, false, -19900);
+  assert.equal(inv.subtotal, 199000);
+  assert.equal(inv.adjustments, -19900);
   assert.equal(proInvoice(termsOf('payg'), 0, false, -50000).subtotal, 0);
-  assert.equal(proInvoice(termsOf('pro'), 0, false, 25000).subtotal, 324000);
+  assert.equal(proInvoice(termsOf('pro'), 0, false, 25000).subtotal, 224000);
 });
 
 test('usage: only published memorials, counted once, in the month first published', () => {
@@ -150,6 +150,6 @@ test('the first year: public for 365 days, the unveiling window at the end', asy
 test('VAT is only charged when Memora is VAT-registered', () => {
   const t = termsOf('pro');
   assert.equal(proInvoice(t, 0, false, 0, 0).vat, 0);
-  assert.equal(proInvoice(t, 0, false, 0, 0).totalInclVat, 299000);
-  assert.equal(proInvoice(t, 0, false).vat, 44850, 'the default rate is 15%');
+  assert.equal(proInvoice(t, 0, false, 0, 0).totalInclVat, 199000);
+  assert.equal(proInvoice(t, 0, false).vat, 29850, 'the default rate is 15%');
 });

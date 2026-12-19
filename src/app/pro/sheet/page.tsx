@@ -1,9 +1,12 @@
 import { PrintButton } from '@/components/PrintButton';
 import { QrImage } from '@/components/Share';
 import { contact, siteUrl } from '@/lib/config';
-import { FREE_FUNERALS, PRO_PLANS, SUGGESTED_RETAIL_MINOR, formatMoney } from '@/lib/plans';
+import { FOUNDING, FREE_FUNERALS, PRO_PLANS, SUGGESTED_RETAIL_MINOR, formatMoney, foundingOpen, foundingUntilLabel } from '@/lib/plans';
 
 export const metadata = { title: 'Memora for funeral homes · one-page sheet', robots: { index: false } };
+
+// The founding offer ends on a date: re-render daily so the sheet drops it on time.
+export const revalidate = 86400;
 
 const phone = (digits: string) => (digits.startsWith('27') ? `0${digits.slice(2)}` : digits).replace(/^(\d{3})(\d{3})(\d{4})$/, '$1 $2 $3');
 
@@ -12,6 +15,7 @@ export default function ProSheet() {
   const payg = PRO_PLANS.payg;
   const pro = PRO_PLANS.pro;
   const demo = `${siteUrl()}/m/preview?demo=1`;
+  const founding = foundingOpen();
   return (
     <main className="pitch">
       <div className="pitch-tools no-print">
@@ -82,6 +86,7 @@ export default function ProSheet() {
           <div>
             <h2>Pay per funeral</h2>
             <p className="pitch-amount">
+              {founding && payg.list ? <s className="pro-was">{formatMoney(payg.list.overageMinor)}</s> : null}
               {formatMoney(payg.overageMinor)} <span>per funeral</span>
             </p>
             <p className="small">
@@ -92,6 +97,7 @@ export default function ProSheet() {
           <div>
             <h2>{pro.name}</h2>
             <p className="pitch-amount">
+              {founding && pro.list ? <s className="pro-was">{formatMoney(pro.list.monthlyMinor)}</s> : null}
               {formatMoney(pro.monthlyMinor)} <span>a month</span>
             </p>
             <p className="small">
@@ -100,6 +106,12 @@ export default function ProSheet() {
           </div>
           <p className="pitch-free">
             <strong>Your first {FREE_FUNERALS} funerals are free.</strong> Try it on real funerals before you pay anything.
+            {founding && (
+              <>
+                {' '}
+                <strong>Founding parlour prices:</strong> join before {foundingUntilLabel()} and keep them for {FOUNDING.lockMonths} months.
+              </>
+            )}
           </p>
           <p className="tiny muted pitch-fine">Prices exclude VAT. Month to month: stop any time with a month’s notice.</p>
         </section>

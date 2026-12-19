@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { FREE_FUNERALS, PRODUCT, PRO_PLANS, SUGGESTED_RETAIL_MINOR, billableUsage, freeLeft, periodOf, periodRange, planLabel, proInvoice, type BillingTerms, type ProPlan, type Publication } from '../src/lib/plans.ts';
+import { FOUNDING, FREE_FUNERALS, PRODUCT, PRO_PLANS, SUGGESTED_RETAIL_MINOR, billableUsage, foundingOpen, freeLeft, periodOf, periodRange, planLabel, proInvoice, type BillingTerms, type ProPlan, type Publication } from '../src/lib/plans.ts';
 
 const termsOf = (plan: ProPlan, onboardingPaid = true): BillingTerms => ({
   monthlyFeeMinor: PRO_PLANS[plan].monthlyMinor,
@@ -152,4 +152,15 @@ test('VAT is only charged when Memora is VAT-registered', () => {
   assert.equal(proInvoice(t, 0, false, 0, 0).vat, 0);
   assert.equal(proInvoice(t, 0, false, 0, 0).totalInclVat, 149000);
   assert.equal(proInvoice(t, 0, false).vat, 22350, 'the default rate is 15%');
+});
+
+test('founding prices: shown against the full price until the offer closes', () => {
+  assert.equal(FOUNDING.until, '2027-03-31');
+  assert.equal(foundingOpen(new Date('2027-03-31T21:30:00Z')), true, '23:30 on the last day in South Africa');
+  assert.equal(foundingOpen(new Date('2027-03-31T22:30:00Z')), false, '00:30 the next day');
+  for (const p of ['payg', 'pro', 'pro_plus'] as ProPlan[]) {
+    const { list, monthlyMinor, overageMinor } = PRO_PLANS[p];
+    assert.ok(list && list.overageMinor > overageMinor && list.monthlyMinor >= monthlyMinor, `${p}: the full price is above the founding price`);
+  }
+  assert.equal(PRO_PLANS.enterprise.list, undefined, 'Enterprise is priced by contract');
 });

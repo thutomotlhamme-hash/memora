@@ -8,6 +8,12 @@ test.describe('Memora Pro and the command centre', () => {
     await expect(plans).toHaveCount(4);
     await expect(plans.nth(0)).toContainText('No monthly fee');
     await expect(plans.nth(0)).toContainText('R200 per funeral');
+    // Until the founding offer closes, the full price shows crossed out beside it.
+    if (new Date() < new Date('2027-03-31T22:00:00Z')) {
+      await expect(plans.nth(0).locator('s.pro-was')).toHaveText('R350');
+      await expect(page.locator('.pro-plan.featured s.pro-was')).toHaveText('R2,490');
+      await expect(page.getByText(/Join before 31 March 2027/)).toBeVisible();
+    }
     await expect(page.locator('.pro-plan.featured')).toContainText('R1,490');
     await expect(page.locator('.pro-plan.featured')).toContainText('10 funerals included each month');
     await expect(page.locator('.pro-plan.featured')).toContainText('R149 per additional funeral');

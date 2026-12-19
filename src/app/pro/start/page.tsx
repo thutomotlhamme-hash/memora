@@ -4,7 +4,7 @@ import { BrandMark } from '@/components/Brand';
 import { JoinAccount, SetUpHome } from '@/components/pro/JoinForms';
 import { Constellation } from '@/components/pro/studio/Constellation';
 import { accountLabel, isPhoneLogin } from '@/lib/account-id';
-import { FREE_FUNERALS, PRO_PLANS, SUGGESTED_RETAIL_MINOR, formatMoney } from '@/lib/plans';
+import { FOUNDING, FREE_FUNERALS, PRO_PLANS, SUGGESTED_RETAIL_MINOR, formatMoney, foundingOpen, foundingUntilLabel } from '@/lib/plans';
 import { getAccess } from '@/lib/server/access';
 import { getSessionUser } from '@/lib/supabase/server';
 
@@ -46,6 +46,7 @@ export default async function StartPro() {
             <li>
               <b>Your first family.</b> Send them a link, or start the memorial yourself. After {FREE_FUNERALS} free funerals, choose a plan in a minute: from{' '}
               {formatMoney(payg.overageMinor)} a funeral, which you include in your packages at {formatMoney(SUGGESTED_RETAIL_MINOR)}.
+              {foundingOpen() ? ` Founding price: join before ${foundingUntilLabel()} and keep it for ${FOUNDING.lockMonths} months.` : ''}
             </li>
           </ol>
         </div>

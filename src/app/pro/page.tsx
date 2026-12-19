@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { SiteFooter, SiteHeader } from '@/components/SiteHeader';
-import { FREE_FUNERALS, PRODUCT, PRO_PLANS, SUGGESTED_RETAIL_MINOR, formatMoney, type ProPlan } from '@/lib/plans';
+import { FOUNDING, FREE_FUNERALS, PRODUCT, PRO_PLANS, SUGGESTED_RETAIL_MINOR, formatMoney, foundingOpen, foundingUntilLabel, type ProPlan } from '@/lib/plans';
 
 export const metadata = {
   title: 'Memora Pro for funeral homes',
@@ -9,7 +9,11 @@ export const metadata = {
 
 const ORDER: ProPlan[] = ['payg', 'pro', 'pro_plus', 'enterprise'];
 
+// The founding offer ends on a date: re-render daily so it disappears on time.
+export const revalidate = 86400;
+
 export default function ProPage() {
+  const founding = foundingOpen();
   return (
     <>
       <SiteHeader />
@@ -63,6 +67,12 @@ export default function ProPage() {
             Your first {FREE_FUNERALS} funerals are free, on any plan. No setup fees. A funeral counts when its memorial is published; allowances reset every month.
             Prices exclude VAT.
           </p>
+          {founding && (
+            <p className="pro-founding-note">
+              <strong>Founding parlour prices.</strong> Join before {foundingUntilLabel()} and keep these prices for {FOUNDING.lockMonths} months, whatever happens to
+              the full price.
+            </p>
+          )}
           <div className="pro-plan-grid">
             {ORDER.map((id) => {
               const p = PRO_PLANS[id];
@@ -80,16 +90,23 @@ export default function ProPage() {
                       </>
                     ) : p.monthlyMinor ? (
                       <>
-                        <strong>{formatMoney(p.monthlyMinor)}</strong>
+                        <strong>
+                          {founding && p.list ? <s className="pro-was">{formatMoney(p.list.monthlyMinor)}</s> : null}
+                          {formatMoney(p.monthlyMinor)}
+                        </strong>
                         <span>per month</span>
                       </>
                     ) : (
                       <>
                         <strong>No monthly fee</strong>
-                        <span>{formatMoney(p.overageMinor)} per funeral</span>
+                        <span>
+                          {founding && p.list ? <s className="pro-was">{formatMoney(p.list.overageMinor)}</s> : null}
+                          {formatMoney(p.overageMinor)} per funeral
+                        </span>
                       </>
                     )}
                   </div>
+                  {founding && p.list && <span className="pill pro-founding">Founding parlour price</span>}
                   <ul className="pro-terms">
                     {p.quoted ? (
                       <>

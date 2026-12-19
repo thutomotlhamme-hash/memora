@@ -67,6 +67,8 @@ export type PlanDef = {
   quoted?: boolean;
   agreementMonths: number | null;
   features: string[];
+  /** The full price, shown crossed out beside the founding price while the founding offer is open. */
+  list?: { monthlyMinor: number; overageMinor: number };
 };
 
 export const PRO_PLANS: Record<ProPlan, PlanDef> = {
@@ -77,6 +79,7 @@ export const PRO_PLANS: Record<ProPlan, PlanDef> = {
     monthlyMinor: 0,
     includedMemorials: 0,
     overageMinor: 20000,
+    list: { monthlyMinor: 0, overageMinor: 35000 },
     onboardingMinor: 0,
     branches: 1,
     agreementMonths: null,
@@ -89,6 +92,7 @@ export const PRO_PLANS: Record<ProPlan, PlanDef> = {
     monthlyMinor: 149000,
     includedMemorials: 10,
     overageMinor: 14900,
+    list: { monthlyMinor: 249000, overageMinor: 24900 },
     onboardingMinor: 0,
     branches: 1,
     agreementMonths: null,
@@ -109,6 +113,7 @@ export const PRO_PLANS: Record<ProPlan, PlanDef> = {
     monthlyMinor: 349000,
     includedMemorials: 30,
     overageMinor: 11900,
+    list: { monthlyMinor: 549000, overageMinor: 19900 },
     onboardingMinor: 0,
     branches: 3,
     agreementMonths: null,
@@ -128,6 +133,23 @@ export const PRO_PLANS: Record<ProPlan, PlanDef> = {
     features: ['Custom structure: regions, brands and branches', 'Group control centre, reporting and audit', 'Brand and template governance', 'Central billing across every home', 'Contracted service levels and an account manager'],
   },
 };
+
+/**
+ * Founding funeral homes: the prices above are a launch price, shown against
+ * the full price (each plan's \`list\`). Homes that join while the offer is
+ * open keep their price for \`lockMonths\` (it's copied onto the home when it
+ * signs up). After \`until\`, set the plans' prices to their list prices.
+ */
+export const FOUNDING = { until: '2027-03-31', lockMonths: 12 } as const;
+
+/** Whether the founding offer is still open (South African date). */
+export const foundingOpen = (now = new Date()) => periodDay(now) <= FOUNDING.until;
+
+/** "31 March 2027". */
+export const foundingUntilLabel = () => new Date(`${FOUNDING.until}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+/** Today's date in South Africa, as 2026-12-19. */
+const periodDay = (d: Date) => new Date(d.getTime() + 2 * 3_600_000).toISOString().slice(0, 10);
 
 /** Every new funeral home's first published funerals are on us: they see it work before they pay. */
 export const FREE_FUNERALS = 3;

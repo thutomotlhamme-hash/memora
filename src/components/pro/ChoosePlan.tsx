@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useToast } from '@/components/Toast';
 import { TERMS_VERSION } from '@/lib/config';
-import { PRO_PLANS, SUGGESTED_RETAIL_MINOR, formatMoney, type ProPlan } from '@/lib/plans';
+import { FOUNDING, PRO_PLANS, SUGGESTED_RETAIL_MINOR, formatMoney, foundingOpen, foundingUntilLabel, type ProPlan } from '@/lib/plans';
 
 const CHOICES: ProPlan[] = ['payg', 'pro', 'pro_plus'];
 
@@ -29,6 +29,7 @@ export function ChoosePlan({ orgId, email, used, free }: { orgId: string; email:
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const left = Math.max(0, free - used);
+  const founding = foundingOpen();
 
   const go = async () => {
     if (!agreed) return setError('Please agree to the Memora Pro terms to continue.');
@@ -53,6 +54,7 @@ export function ChoosePlan({ orgId, email, used, free }: { orgId: string; email:
       <p className="st-sub">
         It switches on straight away; no call needed. Charge families {formatMoney(SUGGESTED_RETAIL_MINOR)} in your packages and every funeral pays for itself. Prices
         exclude VAT. Month to month: stop or change with a month’s notice.
+        {founding ? ` Founding prices until ${foundingUntilLabel()}.` : ''}
       </p>
       <div className="cp-options" role="radiogroup" aria-label="Plan">
         {CHOICES.map((id) => (
@@ -61,6 +63,12 @@ export function ChoosePlan({ orgId, email, used, free }: { orgId: string; email:
             <span>
               <strong>{PRO_PLANS[id].name}</strong>
               <small>{line(id)}</small>
+              {founding && PRO_PLANS[id].list && (
+                <small className="cp-founding">
+                  Founding price, kept for {FOUNDING.lockMonths} months. Full price{' '}
+                  {PRO_PLANS[id].list!.monthlyMinor ? `${formatMoney(PRO_PLANS[id].list!.monthlyMinor)} a month` : `${formatMoney(PRO_PLANS[id].list!.overageMinor)} a funeral`}.
+                </small>
+              )}
               <small className="muted">{PRO_PLANS[id].forWho}</small>
             </span>
           </label>

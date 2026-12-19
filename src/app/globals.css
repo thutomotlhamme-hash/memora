@@ -2398,9 +2398,10 @@ button.text-link::after { content: ''; position: absolute; inset: -11px -4px; }
 .pitch-qr .qr img { width: 104px; height: 104px; }
 @media print {
   @page { size: A4; margin: 0; }
-  .pitch { background: #fff; padding: 0; min-height: 0; }
+  .pitch { background: #fff; padding: 0; min-height: 0; height: 296mm; overflow: hidden; }
   html, body { background: #fff !important; }
-  .pitch-page { max-width: none; border-radius: 0; padding: 12mm 14mm; gap: 14px; }
+  .pitch-page { max-width: none; border-radius: 0; padding: 10mm 14mm; gap: 12px; }
+  .pitch-qr .qr img { width: 92px; height: 92px; }
   .pitch-price { grid-template-columns: 1fr 1fr; }
   .pitch-price > div { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
@@ -2420,3 +2421,8 @@ button.text-link::after { content: ''; position: absolute; inset: -11px -4px; }
 .qr-sheet-card { width: min(380px, 100%); background: var(--card); border-radius: var(--r-lg); padding: 24px; display: grid; gap: 12px; text-align: center; }
 .qr-sheet-card h2, .qr-sheet-card p { margin: 0; }
 .qr-sheet-code .qr img { width: min(280px, 70vw); height: auto; margin: 4px auto; display: block; }
+.pro-price span .pro-was { font-size: 1em; margin-right: 6px; }
+.pro-was { margin-right: 8px; font-size: 0.62em; color: var(--muted); font-weight: 400; text-decoration-thickness: 1.5px; }
+.pro-founding { justify-self: start; margin-top: -4px; background: color-mix(in srgb, var(--candle) 22%, #fff); color: #6b4a10; }
+.pro-founding-note { max-width: 640px; margin: 14px auto 0; padding: 12px 16px; border-radius: var(--r); background: color-mix(in srgb, var(--candle) 16%, #fff); text-align: center; font-size: 14.5px; color: var(--ink-2); }
+.cp-founding { color: #6b4a10 !important; }

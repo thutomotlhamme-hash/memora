@@ -1,6 +1,6 @@
 import { ContactLink, LegalPage, SupplierDetails } from '@/components/LegalPage';
 import { contact, legal, paymentsOn } from '@/lib/config';
-import { FREE_FUNERALS, PRICE_LABEL, PRODUCT, PRO_PLANS, VAT_RATE, formatMoney, type ProPlan } from '@/lib/plans';
+import { FOUNDING, FREE_FUNERALS, PRICE_LABEL, PRODUCT, PRO_PLANS, VAT_RATE, formatMoney, foundingUntilLabel, type ProPlan } from '@/lib/plans';
 
 export const metadata = {
   title: 'Terms of use',
@@ -158,6 +158,11 @@ export default function TermsPage() {
         <li>
           <strong>Allowances</strong> reset on the first day of each month (South African time). Unused funerals don’t carry over. Funerals beyond the allowance
           are charged at your plan’s price per additional funeral.
+        </li>
+        <li>
+          <strong>Founding prices.</strong> The prices above are founding prices for homes that join by {foundingUntilLabel()}. A home that joins by then keeps
+          its plan’s prices for {FOUNDING.lockMonths} months from joining, even if our prices go up; after that, the price list on our Pro page applies, and we tell
+          you a month before your price changes.
         </li>
         <li>
           <strong>Your first {FREE_FUNERALS} funerals are free.</strong> A home’s first {FREE_FUNERALS} published funerals, on any plan and including any

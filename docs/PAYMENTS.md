@@ -1,6 +1,6 @@
 # Payments: iKhokha (or Yoco)
 
-Memora takes card payments for **Memora Complete** (R499) and for gifts. When
+Memora takes card payments for **Memora Complete** (R299) and for gifts. When
 iKhokha's keys are set, iKhokha is used; otherwise Yoco. Nobody is charged while
 `NEXT_PUBLIC_MEMORA_PAYMENTS` isn't `on`: publishing stays free.
 
@@ -13,7 +13,7 @@ iKhokha's keys are set, iKhokha is used; otherwise Yoco. Nobody is charged while
    - `IKHOKHA_APP_SECRET`: the **Application Key Secret** (mark it as a secret)
 3. Redeploy. The command centre's setup list shows the keys as set.
 4. When you're ready to charge, set `NEXT_PUBLIC_MEMORA_PAYMENTS=on` and redeploy.
-   Then test once with your own card for R499, and refund it from the iKhokha dashboard.
+   Then test once with your own card for R299, and refund it from the iKhokha dashboard.
 
 There's no webhook to register. Memora sends its callback address
 (`/api/ikhokha/webhook`) with each payment.

@@ -16,7 +16,7 @@ Every published memorial is shared with 100–500 people on WhatsApp, and its QR
 
 | Week | Do | Done when |
 | --- | --- | --- |
-| 1 | Link Netlify to GitHub and deploy. Add the Supabase secret key and Yoco key. Pay for one test memorial and one test gift end to end. Set up Netlify form notifications. | A real R499 payment has gone through and been refunded |
+| 1 | Link Netlify to GitHub and deploy. Add the Supabase secret key and Yoco key. Pay for one test memorial and one test gift end to end. Set up Netlify form notifications. | A real R299 payment has gone through and been refunded |
 | 1 | Make **3 example memorials** with permission (a grandparent, a family friend, a public figure's tribute). Screenshots of these feed all marketing. | 3 memorials with real photos you're allowed to use |
 | 2 | Post the launch on your own WhatsApp Status, Facebook and LinkedIn (see the copy bank). Ask 20 people personally to share it. | 20 people shared it |
 | 2 | Visit or message **10 churches** near you. Offer to build their next funeral programme free, as a demo (see the church pitch in the copy bank). | 3 churches say yes |
@@ -60,7 +60,7 @@ Every published memorial is shared with 100–500 people on WhatsApp, and its QR
 
 ## Money
 
-- **Price:** R499 once-off per memorial.
+- **Price:** R299 once-off per memorial.
 - **Costs per sale:** Yoco's card fee (check the percentage in your Yoco account), plus a partner commission (R100) when a partner referred them. Hosting (Supabase, Netlify) is free at this scale.
 - **Roughly R750+ per sale stays with you**, so 20 sales a month is about R15 000 a month, and 60 is about R45 000.
 

@@ -13,7 +13,7 @@ Ready-to-paste words for every channel. Replace **[link]** with `https://memoraf
 
 **LinkedIn**
 > After helping organise a family funeral, I noticed the same chaos every time: 20 versions of the programme, voice notes asking "where's the cemetery gate?", and the printer waiting on the final file.
-> So I built Memora: one calm link for the memorial, the funeral journey with exact pins, the order of service and a QR code. R499 once-off, free to build and preview.
+> So I built Memora: one calm link for the memorial, the funeral journey with exact pins, the order of service and a QR code. R299 once-off, free to build and preview.
 > If you know a church, burial society or printer that might want to partner, I'd love an introduction. [link]
 
 ---
@@ -21,7 +21,7 @@ Ready-to-paste words for every channel. Replace **[link]** with `https://memoraf
 ## 2. WhatsApp messages
 
 **Reply to someone who asks "what is it?"**
-> Memora is one link for a funeral. You add their photo and story, the programme, and each place (church, cemetery, reception) with an exact pin. Guests get one link or QR code with everything, and directions open in Google Maps or Waze. You can build it free and pay R499 only when you publish. Want me to help you start? [link]
+> Memora is one link for a funeral. You add their photo and story, the programme, and each place (church, cemetery, reception) with an exact pin. Guests get one link or QR code with everything, and directions open in Google Maps or Waze. You can build it free and pay R299 only when you publish. Want me to help you start? [link]
 
 **Offering help to a friend who has lost someone (only if you know them well)**
 > I'm so sorry about [name]. No need to reply. If it helps at all, I can set up the programme and directions for the funeral so people stop asking you where to go. Just say the word and I'll do it for you. 🤍
@@ -87,7 +87,7 @@ Rule: never target people based on a death or bereavement. Target interests (fam
 - *Button:* See an example → [link]/m/preview
 
 **Angle C: Less than printing**
-- *Primary text:* 100 printed programmes cost about R1 000. Memora is R499 once-off: the memorial page, QR code, WhatsApp cards and a print-ready programme PDF. Free to build and preview.
+- *Primary text:* 100 printed programmes cost about R1 000. Memora is R299 once-off: the memorial page, QR code, WhatsApp cards and a print-ready programme PDF. Free to build and preview.
 - *Headline:* Build it free tonight. Pay when you publish.
 - *Button:* Start free → [link]/create
 
@@ -107,7 +107,7 @@ Rule: never target people based on a death or bereavement. Target interests (fam
 - Funeral Programme in One Link
 - Build It Free on Your Phone
 - Programme, Directions & QR
-- R499 Once-Off. No Subscription
+- R299 Once-Off. No Subscription
 - Print-Ready Programme PDF
 
 **Descriptions (max 90 characters)**
@@ -137,7 +137,7 @@ Three tips: start with who they were, not how they died; include the people they
 
 ## 9. FAQ answers (for comments and DMs)
 
-- **How much?** R499 once-off per memorial. Building and previewing are free.
+- **How much?** R299 once-off per memorial. Building and previewing are free.
 - **How long is it online?** A full year from publishing, so you can update it for the unveiling. You can download the keepsake book to keep forever.
 - **Can I print it?** Yes. Download a print-ready A4 programme PDF with the QR code and take it to any printer.
 - **Is it private?** Nothing is public until you publish, and memorials aren't listed on Google. Only people with the link or QR code can see it.

@@ -3,7 +3,7 @@
 // master brand (with locks) and a structure (regions → homes → branches).
 // Nothing here is specific to one customer: every group runs the same code.
 
-import type { BillingTerms } from './plans';
+import { PRO_PLANS, type BillingTerms } from './plans.ts';
 import type { Role } from './rbac';
 
 export type Module = 'regions' | 'advanced_reporting' | 'audit_log' | 'central_templates' | 'brand_governance' | 'api_access' | 'custom_domain' | 'sla_controls' | 'sso' | 'bulk_import' | 'advanced_finance' | 'webhooks';
@@ -28,6 +28,15 @@ export const isModule = (v: unknown): v is Module => typeof v === 'string' && v 
 export type Blueprint = 'standard' | 'franchise' | 'insurer' | 'network';
 export type RegionKind = 'region' | 'province' | 'district' | 'brand' | 'division';
 
+/** A new group starts on the Enterprise price list; each contract can change it. */
+const ENTERPRISE_TERMS = {
+  monthlyFeeMinor: PRO_PLANS.enterprise.monthlyMinor,
+  includedMemorials: PRO_PLANS.enterprise.includedMemorials,
+  perMemorialMinor: PRO_PLANS.enterprise.overageMinor,
+  onboardingFeeMinor: PRO_PLANS.enterprise.onboardingMinor,
+  branchAllowance: null,
+};
+
 export const BLUEPRINTS: Record<
   Blueprint,
   {
@@ -49,7 +58,7 @@ export const BLUEPRINTS: Record<
     regionKind: 'region',
     brandLocks: ['logo', 'colour', 'footer'],
     teams: [],
-    terms: { monthlyFeeMinor: 3500000, includedMemorials: 50, perMemorialMinor: 49900, onboardingFeeMinor: 950000, branchAllowance: null },
+    terms: ENTERPRISE_TERMS,
   },
   franchise: {
     label: 'Franchise',
@@ -58,7 +67,7 @@ export const BLUEPRINTS: Record<
     regionKind: 'region',
     brandLocks: ['logo', 'footer'],
     teams: [],
-    terms: { monthlyFeeMinor: 3500000, includedMemorials: 50, perMemorialMinor: 49900, onboardingFeeMinor: 950000, branchAllowance: null },
+    terms: ENTERPRISE_TERMS,
   },
   insurer: {
     label: 'Insurer or policy provider',
@@ -67,7 +76,8 @@ export const BLUEPRINTS: Record<
     regionKind: 'province',
     brandLocks: ['footer'],
     teams: [],
-    terms: { monthlyFeeMinor: 5500000, includedMemorials: 100, perMemorialMinor: 44900, onboardingFeeMinor: 1500000, branchAllowance: null },
+    // Insurers run at volume: a bigger allowance at a lower rate per funeral.
+    terms: { monthlyFeeMinor: 1199000, includedMemorials: 150, perMemorialMinor: 7900, onboardingFeeMinor: 0, branchAllowance: null },
   },
   network: {
     label: 'Funeral network',
@@ -76,7 +86,7 @@ export const BLUEPRINTS: Record<
     regionKind: 'region',
     brandLocks: [],
     teams: [],
-    terms: { monthlyFeeMinor: 3500000, includedMemorials: 50, perMemorialMinor: 49900, onboardingFeeMinor: 950000, branchAllowance: null },
+    terms: ENTERPRISE_TERMS,
   },
 };
 export const isBlueprint = (v: unknown): v is Blueprint => typeof v === 'string' && v in BLUEPRINTS;

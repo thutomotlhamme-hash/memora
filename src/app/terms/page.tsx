@@ -164,8 +164,8 @@ export default function TermsPage() {
           published during a trial, are never charged one by one. A monthly fee, if your plan has one, still applies.
         </li>
         <li>
-          <strong>Trial.</strong> Nothing is billed while your home is in trial. We tell you before we make your account active, and billing starts from that
-          month.
+          <strong>Trial.</strong> A new home starts in trial with its free funerals, and nothing is billed. When they’re used, its owner chooses a plan under
+          Plan &amp; billing (or Memora switches it on by agreement), and billing starts from that month.
         </li>
         <li>
           <strong>Invoices</strong> are issued monthly for that month’s fee and funerals, with any once-off onboarding fee in your agreement on the first one. Pay within 7 days of the

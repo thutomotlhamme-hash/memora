@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useId, useState } from 'react';
 import { QuickAccount } from '@/components/QuickAccount';
 import { TERMS_VERSION } from '@/lib/config';
+import { FREE_FUNERALS } from '@/lib/plans';
 
 /** Signed out on a link: create an account (or log in) right here, then carry on. */
 export function JoinAccount({ cta }: { cta: string }) {
@@ -113,7 +114,7 @@ export function SetUpHome({ token, name, phone }: { token?: string; name: string
       <div className="join-terms">
         <strong>Before you start</strong>
         <ul>
-          <li>Your free trial starts now. Nothing is billed until Memora makes your account active, and we’ll tell you first.</li>
+          <li>Your first {FREE_FUNERALS} published funerals are free. After that you choose a plan yourself under Plan &amp; billing; nothing is billed until you do.</li>
           <li>On a monthly plan, a funeral counts once, when its memorial is published. Drafts and family links don’t count.</li>
           <li>You’re responsible for the families’ information your staff add, and Memora looks after it for you under POPIA.</li>
         </ul>

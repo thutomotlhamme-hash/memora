@@ -5,7 +5,7 @@ export const CURRENCY = 'ZAR';
 
 export const PRODUCT = {
   name: 'Memora Complete',
-  amountMinor: 49900,
+  amountMinor: 29900,
   /** Days the memorial stays public after publishing. */
   publicDays: 365,
   tagline: 'Through the first year, to the unveiling.',
@@ -76,7 +76,7 @@ export const PRO_PLANS: Record<ProPlan, PlanDef> = {
     forWho: 'For smaller funeral homes, and homes starting with Memora.',
     monthlyMinor: 0,
     includedMemorials: 0,
-    overageMinor: 29900,
+    overageMinor: 20000,
     onboardingMinor: 0,
     branches: 1,
     agreementMonths: null,
@@ -86,9 +86,9 @@ export const PRO_PLANS: Record<ProPlan, PlanDef> = {
     name: 'Pro',
     short: 'Pro',
     forWho: 'One branch doing about ten or more funerals a month.',
-    monthlyMinor: 199000,
+    monthlyMinor: 149000,
     includedMemorials: 10,
-    overageMinor: 19900,
+    overageMinor: 14900,
     onboardingMinor: 0,
     branches: 1,
     agreementMonths: null,
@@ -106,9 +106,9 @@ export const PRO_PLANS: Record<ProPlan, PlanDef> = {
     name: 'Pro Plus',
     short: 'Pro Plus',
     forWho: 'Up to three branches under one owner.',
-    monthlyMinor: 499000,
+    monthlyMinor: 349000,
     includedMemorials: 30,
-    overageMinor: 17900,
+    overageMinor: 11900,
     onboardingMinor: 0,
     branches: 3,
     agreementMonths: null,
@@ -118,9 +118,9 @@ export const PRO_PLANS: Record<ProPlan, PlanDef> = {
     name: 'Enterprise',
     short: 'Enterprise',
     forWho: 'For groups, franchises, insurers and high-volume operators.',
-    monthlyMinor: 999000,
+    monthlyMinor: 599000,
     includedMemorials: 60,
-    overageMinor: 14900,
+    overageMinor: 9900,
     onboardingMinor: 0,
     branches: null,
     quoted: true,
@@ -140,7 +140,7 @@ export const freeLeft = (publishedBefore: number) => Math.max(0, FREE_FUNERALS -
 
 export const isProPlan = (v: unknown): v is ProPlan => typeof v === 'string' && v in PRO_PLANS;
 
-/** "Pro · R1,990/mo · 10 included · R199 extra": how the command centre names a plan. */
+/** "Pro · R1,490/mo · 10 included · R149 extra": how the command centre names a plan. */
 export function planLabel(plan: ProPlan): string {
   const p = PRO_PLANS[plan];
   if (p.quoted) return `${p.short} · Custom contract · from ${formatMoney(p.monthlyMinor)}/mo`;
